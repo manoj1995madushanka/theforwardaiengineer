@@ -17,11 +17,11 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
   - Ask Manoj before creating the GitHub repository. A public one is suggested, because the footer says the site was built from a spec.
   - Done when: `git check-ignore -v "Manoj Madushanka.pdf"` names the rule; `docker compose up -d` starts PostgreSQL 18 on port 5433; `npm ls --depth=0` reports no problems.
 
-- [ ] **T02 Shared contract**
-  - Read: [contract.ts](contract.ts).
+- [x] **T02 Shared contract**
+  - Read: [contract.ts](../packages/shared/src/contract.ts).
   - Move `specs/contract.ts` and `specs/contract.spec.ts` to `packages/shared/src/`. Copy `specs/content/profile.json` there. Copy `src/index.ts`, both tsconfig files and `vitest.config.ts` from `reference/packages/shared/`.
   - Update every link to `contract.ts` in `specs/` and `AGENTS.md` to the new path.
-  - Done when: `npm run build -w @portfolio/shared && npm test -w @portfolio/shared` passes 7 tests; `grep -rn "](contract.ts)" specs AGENTS.md` finds nothing.
+  - Done when: `npm run build -w @portfolio/shared && npm test -w @portfolio/shared` passes 7 tests; `grep -rn "](contract\.ts)" specs AGENTS.md` finds nothing.
 
 - [ ] **T03 API foundation**
   - Read: [2-architecture.md](2-architecture.md), "Server", "Settings", "Testing" and "Traps"; [3-data-and-api.md](3-data-and-api.md), "Tables" and "Errors".

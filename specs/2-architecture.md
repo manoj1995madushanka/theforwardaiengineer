@@ -33,7 +33,7 @@ One Heroku app runs one Node.js process. NestJS answers every request: the JSON 
 | Images in PostgreSQL, re-encoded as WebP | Heroku's disk is wiped on every restart. No second account or bill | S3, Cloudinary |
 | Markdown rendered when read, cached in memory | The HTML can never be stale, and there is nothing to keep in sync | HTML stored when saved |
 | One admin password and a signed cookie | One user, nothing to store on the server | A users table, OAuth, JWT |
-| Full-body PUT, no PATCH | One schema for create and update | PATCH, see the header of [contract.ts](contract.ts) |
+| Full-body PUT, no PATCH | One schema for create and update | PATCH, see the header of [contract.ts](../packages/shared/src/contract.ts) |
 | A read-only MCP server | Shows AI skills in practice, and the visitor's assistant does the thinking | An on-site chatbot, which needs an AI key and costs money per message |
 | Settings in one typed `env.ts` | The app, migrations, seed and tests share one check that fails before anything starts | `@nestjs/config`, which needs the Nest container that the migration command doesn't have |
 

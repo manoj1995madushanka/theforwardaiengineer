@@ -1,6 +1,6 @@
 # 3. Data and API
 
-How content is stored and served. Field rules (required fields, lengths, formats, defaults) are in [contract.ts](contract.ts) and nowhere else.
+How content is stored and served. Field rules (required fields, lengths, formats, defaults) are in [contract.ts](../packages/shared/src/contract.ts) and nowhere else.
 
 ## Tables
 
