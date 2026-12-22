@@ -1,0 +1,98 @@
+{
+  "name": "Manoj Madushanka",
+  "role": "Senior full-stack engineer",
+  "location": "Colombo, Sri Lanka",
+  "headline": "Senior full-stack engineer, moving forward into AI.",
+  "intro": "I'm Manoj Madushanka, based in Colombo. For 6+ years I've built hospital, restaurant, logistics and travel software with Java, Spring Boot, React and AWS. Now I'm studying for an MSc in Artificial Intelligence.",
+  "summary": "Senior software engineer with 6+ years in enterprise software. I lead features from proof of concept to production, mentor engineers and work directly with stakeholders.",
+  "email": "madushankamanoj414@gmail.com",
+  "cv": null,
+  "links": {
+    "linkedin": "https://www.linkedin.com/in/manoj-madushanka/",
+    "github": "https://github.com/manoj1995madushanka"
+  },
+  "next": { "title": "Next: AI engineering", "note": "MSc in progress, SLIIT" },
+  "experience": [
+    {
+      "company": "Cloud Solutions International",
+      "tagline": "Hospital platform for the UAE",
+      "roles": [{ "title": "Senior Software Engineer", "from": "2025-09", "to": null }],
+      "highlights": [
+        "Moved the patient discharge workflow to a React 19 front end inside the existing Angular 6 app, from proof of concept to full implementation",
+        "Designed and built its NestJS backend-for-frontend, with Spring Boot REST APIs behind it",
+        "Led the Outward Referral feature end to end, so patients can use medical services at any branch in a hospital group",
+        "Core member of the Billing and Administration team for Vida 4.0, a healthcare platform for the UAE market"
+      ]
+    },
+    {
+      "company": "Mad Mobile",
+      "tagline": "Point of sale for 4,000+ restaurants",
+      "roles": [{ "title": "Senior Software Engineer", "from": "2023-04", "to": "2025-08" }],
+      "highlights": [
+        "Built features for CAKE, a US point-of-sale platform trusted by over 4,000 restaurants, with Java, Spring Boot, React and AWS",
+        "Made a critical data migration tool 60% faster with better thread pooling and ETL steps",
+        "Designed and built a high-throughput customer import tool for CAKE Loyalty with Java 21",
+        "Took email marketing campaigns from proof of concept to launch: NoSQL design, two microservices and a React front end, working directly with SendGrid's API team",
+        "Helped keep stock levels in sync across POS, kiosk, online ordering and the admin dashboard",
+        "Built the Activity Log from API specification to REST endpoints and React UI",
+        "Started the run book for common production issues, led training sessions and mentored junior engineers, including two interns"
+      ]
+    },
+    {
+      "company": "HCL Tech",
+      "tagline": "Package tracking for FedEx",
+      "roles": [{ "title": "Senior Software Engineer", "from": "2022-01", "to": "2023-04" }],
+      "highlights": [
+        "Built a bulk package tracking tool for FedEx with teams in the USA, India and Sri Lanka",
+        "Integrated internal FedEx systems over REST and built the Angular front end",
+        "Made Power BI dashboards that give business stakeholders their key metrics"
+      ]
+    },
+    {
+      "company": "Codegen",
+      "tagline": "Travel platform, monolith to microservices",
+      "roles": [
+        { "title": "Software Engineer", "from": "2020-09", "to": "2021-12" },
+        { "title": "Associate Software Engineer", "from": "2020-02", "to": "2020-09" },
+        { "title": "Intern Software Engineer", "from": "2019-08", "to": "2020-02" }
+      ],
+      "highlights": [
+        "Helped move Travelbox, an enterprise travel application, from a monolith to microservices",
+        "Rebuilt Java Swing screens as an Angular 6 web app",
+        "Built an Apache Camel pipeline that downloads and standardises accommodation data in CSV, JSON, text and XML",
+        "Connected travel providers such as Bonotel and Pegasus over SOAP and REST"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "title": "MSc in Artificial Intelligence",
+      "place": "Sri Lanka Institute of Information Technology",
+      "period": "In progress"
+    },
+    {
+      "title": "BSc in Computer Science",
+      "place": "University of Colombo School of Computing",
+      "period": "2017 to 2020"
+    }
+  ],
+  "certifications": ["AWS Certified Cloud Practitioner", "R3 Corda Certified Developer"],
+  "awards": [
+    "Winner, CodeGen Designathon (2020)",
+    "Competitor, Codegoda by Agoda and IEEEXtreme Programming Competition (2017 and 2018)",
+    "Participant, CodeForGood Hackathon by Internews (2019) and Haxmas Hackathon at IIT (2018)"
+  ],
+  "skills": [
+    { "group": "Languages", "items": ["Java", "TypeScript", "JavaScript", "Python", "Bash"] },
+    {
+      "group": "Frameworks",
+      "items": ["Spring Boot", "React", "Angular", "NestJS", "Apache Camel", "Hibernate", "QueryDSL", "Liquibase"]
+    },
+    { "group": "Data", "items": ["MySQL", "MongoDB", "Redis", "Firebase", "Oracle"] },
+    {
+      "group": "Cloud",
+      "items": ["AWS (S3, EC2, ECS, Lambda, SQS, API Gateway)", "Docker", "Jenkins", "Argo CD", "Grafana", "Graylog"]
+    },
+    { "group": "Testing", "items": ["JUnit", "Mockito", "Jest", "Jasmine", "JMeter", "Postman", "SonarQube"] }
+  ]
+}

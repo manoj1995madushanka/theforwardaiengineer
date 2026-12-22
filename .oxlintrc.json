@@ -1,0 +1,5 @@
+{
+  "plugins": ["typescript", "react", "jsx-a11y", "import"],
+  "categories": { "correctness": "error" },
+  "rules": { "react/rules-of-hooks": "error", "react/exhaustive-deps": "error" }
+}

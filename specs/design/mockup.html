@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio mockup</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Barlow:wght@400;600&family=Overpass+Mono:wght@400&display=swap">
+<style>
+/* Tokens: these names and values are the design system. See specs/4-design.md */
+:root{
+  color-scheme:light dark;
+  --sign:#ffc20e; --on-sign:#15181c;
+  --paper:light-dark(#ffffff,#101214); --wash:light-dark(#f3f4f1,#1a1d21);
+  --ink:light-dark(#15181c,#eef0ec); --muted:light-dark(#5a6169,#a3abb3);
+  --line:light-dark(#d9dcd6,#30353b); --link:light-dark(#0a5ca8,#7db8f0);
+  --blue:#0a5ca8; --red:#c0272d; --green:#00704a; --purple:#6b3fa0; --brown:#7a4b1e;
+  --head:"Barlow Semi Condensed","Arial Narrow",sans-serif; --body:"Barlow",system-ui,sans-serif; --mono:"Overpass Mono",ui-monospace,monospace;
+  --gutter:max(5vw,16px);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:400 17px/1.55 var(--body)}
+.site{background:var(--paper);color:var(--ink);overflow-x:clip}
+h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.2vw,60px)} h2{font-size:clamp(26px,3vw,36px)} h3{font-size:22px;line-height:1.15}
+p{margin:0;max-width:68ch} a{color:var(--link);text-underline-offset:3px} ul,ol{margin:0;padding:0;list-style:none}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.sign :focus-visible,.top :focus-visible{outline-color:var(--on-sign)}
+.band{padding:clamp(36px,5vw,72px) var(--gutter)} .band>*{max-width:1200px;margin-inline:auto}
+.muted{color:var(--muted)} .small{font-size:15px}
+.note{font-size:14px;color:var(--muted);border:1px dashed var(--line);border-radius:4px;padding:6px 10px;width:fit-content;margin-bottom:20px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:4px;border:2px solid currentColor;font:600 17px var(--body);color:inherit;background:none;text-decoration:none;cursor:pointer}
+.btn.fill{background:var(--ink);border-color:var(--ink);color:var(--paper)} .sign .btn.fill{background:var(--on-sign);border-color:var(--on-sign);color:var(--sign)}
+/* Header */
+.top{background:var(--sign);color:var(--on-sign);display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:14px var(--gutter)}
+.brand{display:flex;align-items:center;gap:10px;font:700 21px var(--head);color:inherit;text-decoration:none;margin-right:auto}
+.brand svg{width:34px;height:34px;flex:none}
+.top nav{display:flex;gap:2px;overflow-x:auto}
+.top nav a,.top button{color:inherit;text-decoration:none;font:600 17px var(--body);padding:10px 12px;border-radius:4px;background:none;border:0;cursor:pointer;white-space:nowrap}
+.top nav a:hover,.top button:hover{background:#0000001a} .top nav a[aria-current]{background:var(--on-sign);color:var(--sign)}
+/* Hero: the career is the arrow */
+.sign{background:var(--sign);color:var(--on-sign)}
+.hero{padding:clamp(28px,5vw,64px) var(--gutter) clamp(28px,4vw,52px);overflow:clip} .hero>*{max-width:1200px;margin-inline:auto}
+.hero h1{max-width:15em} .hero p{margin-top:18px;font-size:19px;max-width:56ch} .hero .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.career{display:grid;grid-template-columns:repeat(4,1fr) 1.15fr;margin-top:clamp(40px,6vw,76px);position:relative;gap:0 20px}
+.career::before{content:"";position:absolute;top:41px;left:-50vw;right:84px;height:26px;background:var(--on-sign)}
+.career::after{content:"";position:absolute;top:0;right:0;width:88px;height:108px;background:var(--on-sign);clip-path:polygon(0 0,100% 50%,0 100%)}
+.career li{padding-top:120px;position:relative}
+.career li:not(:last-child)::before{content:"";position:absolute;top:46px;left:0;width:16px;height:16px;border-radius:50%;background:var(--sign)}
+.career li.now::before{outline:5px solid var(--sign);background:var(--on-sign)}
+.career b{display:block;font:700 20px/1.15 var(--head)} .career span{display:block;font-size:15px;margin-top:3px} .career p{font-size:16px;margin-top:3px}
+@media(max-width:820px){
+  .career{display:flex;flex-direction:column-reverse;gap:0;padding-left:64px;margin-top:36px}
+  .career::before{top:50px;bottom:-90px;left:14px;right:auto;width:24px;height:auto}
+  .career::after{left:-14px;right:auto;width:80px;height:64px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+  .career li{padding:0 0 22px} .career li:last-child{padding-top:8px;padding-bottom:26px}
+  .career li:not(:last-child)::before{left:-46px;top:4px}
+}
+/* Work */
+.work{display:grid;grid-template-columns:repeat(2,1fr);gap:0 48px;margin-top:12px}
+.work li{border-top:3px solid var(--ink);padding:18px 0 34px} .work p{margin-top:8px} .work .small{margin-top:10px}
+/* Store */
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:22px auto 26px;padding:3px}
+.tabs button{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 14px 0 6px;border:2px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);font:600 16px var(--body);white-space:nowrap;cursor:pointer}
+.tabs button[aria-pressed=true]{border-color:var(--ink)} .tabs button:first-child{padding-left:14px}
+.code{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 7px;border-radius:3px;color:#fff;background:var(--c);font:700 16px var(--head)}
+.wash{background:var(--wash)} .wash .item{background:var(--paper)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px}
+.item{background:var(--wash);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.item .pic{aspect-ratio:16/9;background:var(--c);color:#fff;display:grid;place-items:center;font:700 22px var(--head)}
+.group{margin-top:34px} .group h2{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.item .in{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.item .meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:15px;color:var(--muted)}
+.item .go{margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
+.built{background:var(--sign);color:var(--on-sign);padding:1px 8px;border-radius:3px;font-weight:600}
+.snip{display:flex;align-items:flex-start;background:#15181c;color:#eef0ec;border-radius:4px;font:400 14px/1.5 var(--mono)}
+.wash .snip,.item .snip{background:#262b31}
+.snip pre{flex:1;margin:0;padding:12px 14px;overflow-x:auto} .snip button{flex:none;margin:6px;min-height:32px;padding:0 10px;border:0;border-radius:3px;background:var(--sign);color:var(--on-sign);font:600 14px var(--body);cursor:pointer}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:26px 20px;margin-top:22px} .vids .thumb{aspect-ratio:16/9;border-radius:6px;background:var(--on-sign);display:grid;place-items:center;margin-bottom:10px} .vids svg{width:58px}
+/* Lists, connect, footer */
+.feeds{display:grid;grid-template-columns:repeat(2,1fr);gap:40px 48px} .feeds li{border-top:1px solid var(--line);padding:14px 0} .feeds h2{margin-bottom:14px} .feeds a{font:700 20px/1.2 var(--head);color:var(--ink)}
+.dark{background:#15181c;color:#fff} .dark .snip{background:#262b31} .dark p{margin:10px 0 18px;color:#b4bbc2}
+footer{padding:32px var(--gutter) 44px;border-top:1px solid var(--line)} footer>div{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;gap:10px 26px} footer p{flex-basis:100%}
+/* About, post, admin */
+.roles{position:relative;margin-top:26px;padding-left:56px} .roles::before{content:"";position:absolute;left:12px;top:6px;bottom:0;width:16px;background:var(--ink)}
+.roles li.r{position:relative;padding-bottom:30px} .roles li.r::before{content:"";position:absolute;left:-41px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--paper)} .roles ul{list-style:disc;padding-left:20px;margin-top:6px}
+.cols{display:grid;grid-template-columns:1.6fr 1fr;gap:48px} .cols section+section{margin-top:32px} .kv{display:grid;grid-template-columns:120px 1fr;gap:8px 16px;margin-top:12px} .kv dt{font-weight:600}.kv dd{margin:0}
+article{max-width:720px!important} article>*+*{margin-top:18px} article h2{margin-top:36px} article .snip{font-size:15px}
+.admin{display:grid;grid-template-columns:300px 1fr;gap:36px} .admin label{display:block;font-weight:600;margin-top:16px} .admin input,.admin select,.admin textarea{display:block;width:100%;margin-top:5px;min-height:44px;padding:9px 11px;border:1px solid var(--muted);border-radius:4px;background:var(--paper);color:var(--ink);font:400 16px var(--body)} .admin .two{display:grid;grid-template-columns:1fr 1fr;gap:0 18px} .admin .list li{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line)} .admin .err{color:light-dark(#b42318,#ff9b8f);font-weight:400;font-size:15px} .admin .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+@media(max-width:820px){.work,.feeds,.cols,.admin{grid-template-columns:minmax(0,1fr)} .top nav{order:3;flex-basis:100%;margin-inline:-12px} .hero p{font-size:18px}}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.btn,.top a,.item a{transition:background-color .12s,color .12s}}
+</style>
+</head>
+<body>
+<div class="site">
+<header class="top">
+  <a class="brand" href="#home"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="4" fill="#15181c"/><path d="M17 6 28 17.5H20.6V28H13.4V17.5H6Z" fill="#ffc20e"/></svg>Manoj Madushanka</a>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#store">Store</a><a href="#post">Blog</a><a href="#videos">Videos</a><a href="#about">About</a></nav>
+  <button id="theme" type="button">Dark</button>
+</header>
+
+<main data-page="home">
+  <section class="hero sign">
+    <div><h1>Senior full-stack engineer, moving forward into AI.</h1>
+    <p>I'm Manoj Madushanka, based in Colombo. For 6+ years I've built hospital, restaurant, logistics and travel software with Java, Spring Boot, React and AWS. Now I'm studying for an MSc in Artificial Intelligence.</p>
+    <div class="acts"><a class="btn fill" href="#work">See my work</a><a class="btn" href="#about">Download CV</a></div></div>
+    <ol class="career">
+      <li><b>Codegen</b><span>2019 to 2021</span><p>Travel platform, monolith to microservices</p></li>
+      <li><b>HCL Tech</b><span>2022 to 2023</span><p>Package tracking for FedEx</p></li>
+      <li><b>Mad Mobile</b><span>2023 to 2025</span><p>Point of sale for 4,000+ restaurants</p></li>
+      <li class="now"><b>Cloud Solutions International</b><span>2025 to now</span><p>Hospital platform for the UAE</p></li>
+      <li><b>Next: AI engineering</b><span>MSc in progress, SLIIT</span></li>
+    </ol>
+  </section>
+  <section class="band">
+    <h2>Selected work</h2>
+    <ul class="work" id="work"></ul>
+  </section>
+  <section class="band wash">
+    <h2>From the store</h2><p class="muted" style="margin-top:8px">Things I use and would recommend to a friend.</p>
+    <ul class="items" id="picks" style="margin-top:22px"></ul><p style="margin-top:22px"><a class="btn" href="#store">Open the store</a></p>
+  </section>
+  <section class="band feeds-wrap"><div class="feeds">
+    <div><h2>Blog</h2><p class="note">Sample titles. The section stays hidden until you publish.</p><ul><li><a href="#post">How I ran React 19 inside an Angular 6 app</a><p class="small muted">8 min read</p></li><li><a href="#post">Thread pools and the 60% faster migration</a><p class="small muted">6 min read</p></li></ul></div>
+    <div><h2>Videos</h2><p class="note">Sample titles. The section stays hidden until you publish.</p><ul><li><a href="#videos">Build an MCP server with NestJS</a><p class="small muted">Plays here, from YouTube</p></li><li><a href="#videos">Spec-first: how agents built this site</a><p class="small muted">Plays here, from YouTube</p></li></ul></div>
+  </div></section>
+  <section class="band dark"><div><h2>Ask this site from your own AI assistant</h2><p>It runs an MCP server. Connect Claude, Cursor or any MCP client and ask about my work or the store.</p><div class="snip"><pre>claude mcp add --transport http manoj https://theforwardaiengineer.tech/mcp</pre><button type="button">Copy</button></div></div></section>
+</main>
+
+<main data-page="work" hidden><section class="band"><h1>Work</h1><p style="margin-top:12px">Features I led at work, then things I built on my own. Each opens a short case study.</p><ul class="work" id="allwork" style="margin-top:26px"></ul></section></main>
+
+<main data-page="videos" hidden><section class="band"><div><h1>Videos</h1><p class="note" style="margin-top:14px">Sample titles. A video loads from YouTube only when you press play.</p><ul class="vids" id="vids"></ul></div></section></main>
+
+<main data-page="store" hidden><section class="band"><div>
+  <h1>Store</h1><p style="margin-top:12px">Gadgets and tools I use, plus a few I built. Links marked "affiliate" may earn me a commission at no cost to you.</p>
+  <div class="tabs" id="tabs"></div><p class="note">Sample entries. The real ones come from your admin page.</p><div id="items"></div>
+</div></section></main>
+
+<main data-page="post" hidden><section class="band"><article>
+  <p class="note">Sample post. The text is invented to show the reading layout.</p>
+  <h1>How I ran React 19 inside an Angular 6 app</h1><p class="muted">8 min read. Tags: React, Angular, migration</p>
+  <p>A hospital can't stop discharging patients while you rewrite a screen. So the new React front end had to live inside the old Angular shell, and take over one step at a time.</p>
+  <h2>One contract between the two</h2><p>Angular owns the route. React owns everything inside one element, and the two only talk through this:</p>
+  <div class="snip"><pre>export interface DischargeHost {
+  patientId: string;
+  onDone: (result: 'saved' | 'cancelled') =&gt; void;
+}</pre><button type="button">Copy</button></div>
+  <h2>Why a backend-for-frontend</h2><p>The screen needed five calls to three services. Moving that work into NestJS gave React one call and one place to handle failure.</p>
+</article></section></main>
+
+<main data-page="about" hidden><section class="band"><div class="cols">
+  <div><h1>About</h1><p style="margin-top:14px">Senior software engineer with 6+ years in enterprise software. I lead features from proof of concept to production, mentor engineers and work directly with stakeholders.</p><ol class="roles" id="roles"></ol></div>
+  <div><section><h2>Get in touch</h2><p style="margin-top:10px"><a href="#about">Email</a>, <a href="#about">LinkedIn</a>, <a href="#about">GitHub</a></p><p style="margin-top:16px"><a class="btn fill" href="#about">Download CV</a></p></section>
+  <section><h2>Education</h2><p style="margin-top:10px"><b>MSc in Artificial Intelligence</b>, in progress<br>Sri Lanka Institute of Information Technology</p><p style="margin-top:12px"><b>BSc in Computer Science</b>, 2017 to 2020<br>University of Colombo School of Computing</p></section>
+  <section><h2>Certifications and awards</h2><ul style="margin-top:10px"><li>AWS Certified Cloud Practitioner</li><li>R3 Corda Certified Developer</li><li>Winner, CodeGen Designathon 2020</li></ul></section>
+  <section><h2>What I work with</h2><dl class="kv"><dt>Languages</dt><dd>Java, TypeScript, JavaScript, Python, Bash</dd><dt>Frameworks</dt><dd>Spring Boot, React, Angular, NestJS, Apache Camel, Hibernate</dd><dt>Data</dt><dd>MySQL, MongoDB, Redis, Firebase, Oracle</dd><dt>Cloud</dt><dd>AWS (S3, EC2, ECS, Lambda, SQS, API Gateway), Docker, Jenkins, Argo CD</dd></dl></section></div>
+</div></section></main>
+
+<main data-page="admin" hidden><section class="band"><div class="admin">
+  <div><h2>Store items</h2><p style="margin:14px 0"><a class="btn fill" href="#admin">Add item</a></p><ul class="list" id="adminlist"></ul></div>
+  <form onsubmit="return false"><h2>Edit item</h2>
+    <label for="n">Name<input id="n" value="7-in-1 USB-C hub"></label>
+    <label for="t">One-line summary<input id="t" value="HDMI, SD card and 100 W charging from one port"></label>
+    <div class="two"><label for="c">Category<select id="c"><option>Gadgets</option><option>AI MCP</option><option>AI Skills</option><option>SaaS</option></select></label><label for="r">Relation<select id="r"><option>I recommend it</option><option>I built it</option></select></label></div>
+    <label for="u">Link<input id="u" value="https://www.amazon.com/dp/EXAMPLE"></label>
+    <div class="two"><label for="p">Price label<input id="p" value="$35" aria-describedby="pe"></label><label for="s">Status<select id="s"><option>Draft</option><option>Published</option></select></label></div>
+    <p class="err" id="pe">Leave the price empty for Amazon links.</p>
+    <label for="w">Why I recommend it<textarea id="w" rows="4">Runs my monitor, keyboard and charger from a single cable.</textarea></label>
+    <div class="acts"><button class="btn fill">Save item</button><button class="btn">Delete</button></div>
+  </form>
+</div></section></main>
+
+<footer><div><a href="#about">Email</a><a href="#about">LinkedIn</a><a href="#about">GitHub</a><a href="#post">RSS</a><p class="small muted">Mockup only: <a href="#admin">open the admin page</a>. The live site has no link to it.</p><p class="small muted">Built with NestJS, React and PostgreSQL from a written spec. Read how it was made.</p></div></footer>
+</div>
+<script>{
+const $=s=>document.querySelector(s),CATS={g:['Gadgets','G','var(--blue)'],m:['AI MCP','MCP','var(--purple)'],s:['AI Skills','SK','var(--green)'],a:['SaaS','S','var(--red)']};
+const WORK=[
+ ['React 19 inside an Angular 6 hospital app','Rebuilt the patient discharge workflow, from proof of concept to full implementation, with a new NestJS backend-for-frontend over Spring Boot APIs.','Cloud Solutions International. React, NestJS, Spring Boot'],
+ ['A data migration tool made 60% faster','Reworked thread pooling and ETL steps in a critical tool for the CAKE point-of-sale platform, trusted by over 4,000 restaurants.','Mad Mobile. Java, ETL'],
+ ['Email campaigns, from database design to launch',"Two new microservices and a React front end with an image cropper, working directly with SendGrid's API team.",'Mad Mobile. React, NoSQL, SendGrid'],
+ ['Offer Tracker: which card saves the most?','A React Native app that ranks Sri Lankan credit-card offers for a given bill, and uses AI to read bank promotions into structured data.','Personal project. Expo, TypeScript, Claude, OpenAI, Gemini'],
+ ['One hospital referral, any branch','Led Outward Referral end to end, so patients can use medical services at any branch in a hospital group.','Cloud Solutions International'],
+ ['Shuttler: live van routes','Plans a pickup route, tracks the van live and alerts the next passenger when it is under 500 m away.','Personal project. Next.js, Socket.IO']];
+const work=a=>a.map(([h,p,m])=>`<li><h3>${h}</h3><p>${p}</p><p class="small muted">${m}</p></li>`).join('');$('#work').innerHTML=work(WORK.slice(0,4));$('#allwork').innerHTML=work(WORK);
+$('#vids').innerHTML=['Build an MCP server with NestJS','Spec-first: how agents built this site','Thread pools, explained with a restaurant'].map(t=>`<li><div class="thumb"><svg viewBox="0 0 58 40" aria-hidden="true"><rect width="58" height="40" rx="6" fill="#ffc20e"/><path d="M23 11 38 20 23 29Z" fill="#15181c"/></svg></div><h3>${t}</h3></li>`).join('');
+const ITEMS=[
+ {c:'m',n:"This site's MCP server",t:'Ask about my work and this store from your own AI client.',b:1,p:'Free',l:'theforwardaiengineer.tech',x:'claude mcp add --transport http manoj https://theforwardaiengineer.tech/mcp'},
+ {c:'g',n:'7-in-1 USB-C hub',t:'Runs my monitor, keyboard and charger from a single cable.',l:'amazon.com',aff:1,pic:1},
+ {c:'s',n:'Spec-first planning skill',t:'Makes an agent write requirements before it writes code.',b:1,p:'Open source',l:'github.com',x:'npx skills add example/spec-first'},
+ {c:'a',n:'Hosted Postgres',t:'What I reach for when a side project needs a real database.',p:'Free tier',l:'example.com'},
+ {c:'g',n:'Large desk mat',t:'Quieter keyboard, and the mouse never runs out of room.',l:'example.com',pic:1},
+ {c:'m',n:'Browser testing MCP',t:'Lets the agent open the page it just built and check it.',p:'Open source',l:'github.com',x:'claude mcp add browser -- npx example-browser-mcp'}];
+const card=(i,mini)=>{const[c,k,v]=CATS[i.c];return`<li class="item" style="--c:${v}">${i.pic&&!mini?`<div class="pic">Your own photo</div>`:''}<div class="in">${mini||i.b?`<div class="meta">${mini?`<span class="code">${k}</span>${c}`:''}${i.b?'<span class="built">Built by me</span>':''}</div>`:''}<h3>${i.n}</h3><p>${i.t}</p>${i.x&&!mini?`<div class="snip"><pre>${i.x}</pre><button type="button">Copy</button></div>`:''}<div class="go">${mini?'<a href="#store">Details</a>':`<a href="#store">Visit ${i.l}</a><span class="small muted">${i.aff?'affiliate':i.p||''}</span>`}</div></div></li>`};
+$('#picks').innerHTML=ITEMS.slice(0,3).map(i=>card(i,1)).join('');
+const draw=f=>{$('#tabs').innerHTML=`<button aria-pressed="${!f}" data-f="">All</button>`+Object.entries(CATS).map(([k,[n,c,v]])=>`<button aria-pressed="${f===k}" data-f="${k}"><span class="code" style="--c:${v}">${c}</span>${n}</button>`).join('');$('#items').innerHTML=Object.keys(CATS).filter(k=>!f||k===f).map(k=>`<section class="group"><h2><span class="code" style="--c:${CATS[k][2]}">${CATS[k][1]}</span>${CATS[k][0]}</h2><ul class="items">${ITEMS.filter(i=>i.c===k).map(i=>card(i)).join('')}</ul></section>`).join('')};draw('');
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)draw(b.dataset.f)};
+$('#adminlist').innerHTML=ITEMS.map((i,n)=>`<li><a href="#admin">${i.n}</a><span class="small muted">${n==1?'Draft':'Published'}</span></li>`).join('');
+$('#roles').innerHTML=[['Cloud Solutions International','Senior Software Engineer, September 2025 to now',['Moved the patient discharge workflow to React 19 inside an Angular 6 app','Designed its NestJS backend-for-frontend and Spring Boot APIs','Led the Outward Referral feature across a hospital group']],['Mad Mobile','Senior Software Engineer, April 2023 to August 2025',['Made a critical data migration tool 60% faster','Built a high-throughput customer import for CAKE Loyalty in Java 21','Kept stock in sync across POS, kiosk, online ordering and admin']],['HCL Tech','Senior Software Engineer, January 2022 to April 2023',['Built REST integrations and an Angular front end for a FedEx tracking tool']],['Codegen','Intern to Software Engineer, August 2019 to December 2021',['Moved Travelbox from a monolith to microservices','Built an Apache Camel pipeline for hotel data in four formats']]].map(([a,b,c])=>`<li class="r"><h3>${a}</h3><p class="muted">${b}</p><ul>${c.map(x=>`<li>${x}</li>`).join('')}</ul></li>`).join('');
+const go=()=>{const id=location.hash.slice(1)||'home';for(const m of document.querySelectorAll('main'))m.hidden=m.dataset.page!==id;for(const a of document.querySelectorAll('.top nav a'))a.hash.slice(1)===id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');scrollTo(0,0)};addEventListener('hashchange',go);go();
+const D=document.documentElement,cur=()=>D.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),lab=()=>$('#theme').textContent=cur()==='dark'?'Light':'Dark';lab();
+$('#theme').onclick=()=>{D.dataset.theme=cur()==='dark'?'light':'dark';lab()};
+}</script>
+</body>
+</html>

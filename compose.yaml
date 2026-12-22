@@ -1,0 +1,13 @@
+# PostgreSQL 18 for development and tests. Start it with: docker compose up -d
+services:
+  db:
+    image: postgres:18
+    ports: ['5433:5432'] # 5433, so it never clashes with another PostgreSQL on 5432
+    environment:
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: portfolio
+      POSTGRES_DB: portfolio
+    volumes:
+      - db:/var/lib/postgresql # from version 18 the image keeps its data here, not in .../data
+volumes:
+  db:
