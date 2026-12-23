@@ -11,10 +11,10 @@ export default defineConfig({
   projects: [
     {
       name: 'phone',
-      testIgnore: /(admin|store|blog)\.spec/,
+      testIgnore: /(admin|store|blog|videos)\.spec/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 740 } },
     },
-    { name: 'desktop', testIgnore: /(admin|store|blog)\.spec/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'desktop', testIgnore: /(admin|store|blog|videos)\.spec/, use: { ...devices['Desktop Chrome'] } },
     // These publish content, so they run after the tests above, which expect only the seed, and one after the other.
     // --project=<name> --no-deps runs one alone.
     {
@@ -25,6 +25,7 @@ export default defineConfig({
     },
     { name: 'store', testMatch: /store\.spec/, dependencies: ['admin'], use: { ...devices['Desktop Chrome'] } },
     { name: 'blog', testMatch: /blog\.spec/, dependencies: ['store'], use: { ...devices['Desktop Chrome'] } },
+    { name: 'videos', testMatch: /videos\.spec/, dependencies: ['blog'], use: { ...devices['Desktop Chrome'] } },
   ],
   webServer: {
     command: `node apps/api/test/fresh-database.ts ${DATABASE_URL} && npm run db:migrate && npm run db:seed && npm start`,

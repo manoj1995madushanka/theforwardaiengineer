@@ -4,6 +4,7 @@ import { PostsService } from '../posts/posts.service.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { CategoriesService } from '../store/categories.service.js';
 import { ItemsService } from '../store/items.service.js';
+import { VideosService } from '../videos/videos.service.js';
 import type { PageMeta } from './head.js';
 import { BLOG_DESCRIPTION } from './rss.js';
 
@@ -26,6 +27,7 @@ export class HeadService {
     private readonly items: ItemsService,
     private readonly categories: CategoriesService,
     private readonly posts: PostsService,
+    private readonly videos: VideosService,
   ) {}
 
   async forPath(path: string): Promise<PageMeta> {
@@ -81,6 +83,11 @@ export class HeadService {
       const found = await this.posts.bySlug(post[1]).catch(() => null);
       if (!found) return notFound(path);
       return { status: 200, path, title: title(found.title), description: found.summary };
+    }
+
+    if (path === '/videos') {
+      if (!(await this.videos.published()).length) return notFound(path);
+      return { status: 200, path, title: title('Videos'), description: 'Videos about building software and AI tools.' };
     }
     return notFound(path);
   }

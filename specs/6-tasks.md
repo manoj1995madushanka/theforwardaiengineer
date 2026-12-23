@@ -89,7 +89,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
   - Read: [3-data-and-api.md](3-data-and-api.md), "Video lookup".
   - Done when API tests, with YouTube's reply replaced by a stub, prove: a found video returns its title; a missing one returns 422; no answer within 5 seconds returns 502. A browser test pastes a link and sees the title filled in (D6).
 
-- [ ] **T16 Videos page** (V1, V2)
+- [x] **T16 Videos page** (V1, V2)
   - Read: [4-design.md](4-design.md), "Video card".
   - Done when browser tests prove: newest first, with thumbnail, title and note (V1); no request goes to `youtube-nocookie.com` before play is pressed, and afterwards the player is on the page with `autoplay=1` (V2).
 

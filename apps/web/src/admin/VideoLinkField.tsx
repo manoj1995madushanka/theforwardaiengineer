@@ -1,6 +1,7 @@
 import { type VideoLookup, videoLookupInput, youtubeIdFromUrl } from '@portfolio/shared';
 import { useRef, useState } from 'react';
 import { request, RequestError } from '../api.js';
+import { thumbnailUrl } from '../components/VideoPlayer.js';
 import { described, FieldShell, input } from './fields.js';
 
 /** Kept in place of an id when the text isn't a video's link, so the schema refuses it and the form counts it as typed. */
@@ -114,7 +115,7 @@ export function VideoLinkField({
       </output>
       {isId(value) && outcome?.is !== 'looking' && (
         <img
-          src={`https://i.ytimg.com/vi/${value}/hqdefault.jpg`}
+          src={thumbnailUrl(value)}
           alt="Thumbnail"
           className="mt-2 aspect-video w-full max-w-xs rounded-md object-cover"
         />

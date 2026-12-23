@@ -180,3 +180,13 @@ it('D2: the admin adds, edits and deletes a video, and refuses one already added
   await agent.delete(`/api/admin/videos/${first.id}`).expect(204);
   await agent.get(`/api/admin/videos/${first.id}`).expect(404);
 });
+
+it('G2, G3: the videos page has its title and description, and answers 404 until a video is published', async () => {
+  const draft = await video(1);
+  await visitor().get('/videos').expect(404);
+  await update(draft, { status: 'published' });
+  const page = (await visitor().get('/videos').expect(200)).text;
+  expect(page).toContain('<title>Videos | Manoj Madushanka</title>');
+  expect(page).toContain('content="Videos about building software and AI tools."');
+  await visitor().get('/videos/nope').expect(404);
+});

@@ -19,6 +19,7 @@ import { Post } from './pages/Post.js';
 import { Project } from './pages/Project.js';
 import { Store } from './pages/Store.js';
 import { StoreItem } from './pages/StoreItem.js';
+import { Videos } from './pages/Videos.js';
 import { Work } from './pages/Work.js';
 
 const Admin = lazy(() => import('./admin/Admin.js')); // its own chunk, so public pages never load it
@@ -47,6 +48,7 @@ const router = createBrowserRouter([
       { path: '/store/:category/:slug', Component: StoreItem },
       { path: '/blog', Component: Blog },
       { path: '/blog/:slug', Component: Post },
+      { path: '/videos', Component: Videos },
       {
         path: '/admin/*',
         element: (

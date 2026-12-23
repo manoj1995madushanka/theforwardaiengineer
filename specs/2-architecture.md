@@ -124,7 +124,7 @@ Copy the store module ([reference/apps/api/src/store](reference/apps/api/src/sto
 - **Output**: Markdown is rendered with raw HTML switched off, head tags are escaped, and `<` in JSON-LD is escaped. React escapes everything else. `dangerouslySetInnerHTML` is used only for the server's `*Html` fields.
 - **Rate limit**: 300 requests a minute per IP address. Heroku's router supplies the address (`trust proxy` is 1).
 - **Secrets** live only in config vars and a git-ignored `.env`. They are never logged.
-- **Visitors**: no cookies, no analytics, and nothing loads from YouTube until play is pressed.
+- **Visitors**: no cookies, no analytics, and only thumbnails load from YouTube until play is pressed.
 
 ### Caching
 
@@ -214,7 +214,7 @@ To change the database: edit the entity, then run `npm run db:generate -w @portf
 | Command | What it runs | Time on the reference code |
 | --- | --- | --- |
 | `npm run check` | Lint and format check, build, typecheck, contract tests, API tests | About 30 seconds |
-| `npm run e2e` | Playwright at 360 px and desktop width, with axe accessibility checks. `e2e/admin.spec.ts`, `e2e/store.spec.ts` and `e2e/blog.spec.ts` run last, in that order, at desktop width, each as its own project: they publish content, which the other tests expect not to exist. The store and blog tests check 360 px themselves | About 25 seconds |
+| `npm run e2e` | Playwright at 360 px and desktop width, with axe accessibility checks. `e2e/admin.spec.ts`, `e2e/store.spec.ts`, `e2e/blog.spec.ts` and `e2e/videos.spec.ts` run last, in that order, at desktop width, each as its own project: they publish content, which the other tests expect not to exist. The store, blog and videos tests check 360 px themselves | About 25 seconds |
 
 - API tests use a real PostgreSQL database, `portfolio_test`, recreated on every run. [fresh-database.ts](reference/apps/api/test/fresh-database.ts) refuses any name that doesn't end in `_test` or `_e2e`, so a test can never wipe real data.
 - Name each test after the requirement it proves, for example `it('S7: refuses a price on an Amazon link')`.
@@ -256,7 +256,7 @@ Each of these was hit or checked while testing the reference code.
 23. Heroku PostgreSQL needs TLS without certificate checks: `DATABASE_SSL=true` gives `{ rejectUnauthorized: false }`.
 24. Without `/favicon.svg`, browsers log a 404 on every page, and the browser tests fail on console errors.
 25. The migrations test prints pg's warning "Calling client.query() when the client is already executing a query is deprecated". It comes from TypeORM's schema comparison, not from this code. Stay on pg 8 until TypeORM supports pg 9.
-26. Sign-in allows 5 attempts a minute per IP address, and that includes the browser tests. `e2e/admin.spec.ts` signs in once through the form and gives every test that session cookie; `e2e/store.spec.ts` and `e2e/blog.spec.ts` each sign in once through the API to create their content.
+26. Sign-in allows 5 attempts a minute per IP address, and that includes the browser tests. `e2e/admin.spec.ts` signs in once through the form and gives every test that session cookie; `e2e/store.spec.ts`, `e2e/blog.spec.ts` and `e2e/videos.spec.ts` each sign in once through the API to create their content.
 27. The unsaved-changes question comes from `useBlocker`, through an effect, a moment after the click. A browser test must wait for it with `page.waitForEvent('dialog')`. A `page.once('dialog')` listener races the next step.
 
 ## When to change this design
