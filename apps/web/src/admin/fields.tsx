@@ -180,7 +180,8 @@ export function ImageField({
   onChange: (id: string | null) => void;
   error?: string;
 }) {
-  const [alt, setAlt] = useState('Current photo');
+  const [uploaded, setUploaded] = useState<Uploaded>();
+  const alt = uploaded && uploaded.id === value ? uploaded.alt : 'Current photo';
   return (
     <fieldset className="mt-4">
       <legend className="font-semibold">{label}</legend>
@@ -197,7 +198,7 @@ export function ImageField({
         noun="Photo"
         action={value ? 'Upload a new photo' : 'Upload photo'}
         onUploaded={(image) => {
-          setAlt(image.alt);
+          setUploaded(image);
           onChange(image.id);
         }}
       />
@@ -299,7 +300,16 @@ export function MarkdownField({
   );
 }
 
-/** Comma-separated text, sent as an array. Keeps what is typed, so "a, " doesn't lose its comma. */
+const parseTags = (text: string) =>
+  text
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean);
+
+/**
+ * Comma-separated text, sent as an array. Keeps what is typed, so "a, " doesn't lose its comma, until the tags
+ * themselves change elsewhere.
+ */
 export function TagsInput({
   id,
   value,
@@ -311,19 +321,15 @@ export function TagsInput({
   onChange: (tags: string[]) => void;
   aria: ReturnType<typeof described>;
 }) {
-  const [text, setText] = useState(value.join(', '));
+  const [typed, setTyped] = useState('');
+  const text = parseTags(typed).join() === value.join() ? typed : value.join(', ');
   return (
     <input
       id={id}
       value={text}
       onChange={(e) => {
-        setText(e.target.value);
-        onChange(
-          e.target.value
-            .split(',')
-            .map((t) => t.trim())
-            .filter(Boolean),
-        );
+        setTyped(e.target.value);
+        onChange(parseTags(e.target.value));
       }}
       className={input}
       {...aria}

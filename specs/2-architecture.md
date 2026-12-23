@@ -133,7 +133,7 @@ Copy the store module ([reference/apps/api/src/store](reference/apps/api/src/sto
 | `/assets/*` (file names contain a hash) | One year, `immutable` |
 | `/media/:id` (an id never gets new bytes) | One year, `immutable` |
 | HTML pages | `no-cache`: always checked, so new content shows at once |
-| API data in the browser | TanStack Query, `staleTime` 60 seconds. Admin lists and forms use 0, so they always show the stored data when opened |
+| API data in the browser | TanStack Query, `staleTime` 60 seconds. Admin lists and forms use 0, so they fetch the stored data again when opened. An open form takes in changes made elsewhere, except in fields already edited |
 | Rendered Markdown | A map in memory, cleared at 500 entries |
 
 ### Settings

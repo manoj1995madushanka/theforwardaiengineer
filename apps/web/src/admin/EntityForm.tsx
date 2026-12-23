@@ -29,6 +29,8 @@ export const slugify = (text: string) =>
     .slice(0, 80)
     .replace(/-+$/, '');
 
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
 /**
  * One form for every kind of content, driven by a list of fields (specs/2-architecture.md, "Admin forms").
  * It checks the contract schema on submit, shows each "<field>: <reason>" under its field, keeps everything typed,
@@ -49,6 +51,7 @@ export function EntityForm({
   heading: string;
   fields: Field[];
   schema: Schema;
+  /** The stored values. When they change while the form is open, fields not edited yet follow them. */
   initial: Values;
   isNew: boolean;
   /** Shown in the status line when the form opens, such as "Saved" after creating. */
@@ -61,14 +64,25 @@ export function EntityForm({
   const formId = useId();
   const form = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState(initial);
-  const [saved, setSaved] = useState(() => JSON.stringify(initial));
+  const [saved, setSaved] = useState(initial);
+  const [seen, setSeen] = useState(initial);
   const [slugEdited, setSlugEdited] = useState(!isNew);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [general, setGeneral] = useState<string>();
   const [status, setStatus] = useState(notice ?? '');
   const [busy, setBusy] = useState(false);
 
-  const dirty = JSON.stringify(values) !== saved;
+  // The stored record changed: a save, Publish in the list, or an edit in another tab. Keep only what was typed here,
+  // so that saving never puts an old value back.
+  if (!same(initial, seen)) {
+    setSeen(initial);
+    setSaved(initial);
+    setValues(
+      Object.fromEntries(Object.entries(initial).map(([k, v]) => [k, same(values[k], saved[k]) ? v : values[k]])),
+    );
+  }
+
+  const dirty = Object.keys(values).some((k) => !same(values[k], saved[k]));
   const dirtyRef = useRef(dirty);
   useEffect(() => {
     dirtyRef.current = dirty;
@@ -126,7 +140,7 @@ export function EntityForm({
     setBusy(true);
     try {
       const stored = await onSave(values);
-      setSaved(JSON.stringify(values));
+      setSaved(values);
       setStatus('Saved');
       leaving.current = true; // until the next edit, so onSaved may navigate
       onSaved(stored);

@@ -113,6 +113,68 @@ test('D4: leaving a form with unsaved changes asks first', async ({ page }) => {
   expect((await unload).type()).toBe('beforeunload');
 });
 
+/** What is stored now, read through the API rather than from the page. */
+async function storedItem(page: Page, id: string) {
+  return (await (await page.request.get(`/api/admin/items/${id}`)).json()) as Record<string, unknown>;
+}
+
+test('D2: publishing from the list updates the open form, so saving it does not undo the change', async ({ page }) => {
+  await signIn(page);
+  const { id } = await createItem(page, 'desk-fan');
+  await page.goto(`/admin/items/${id}`);
+  const row = items(page).getByRole('listitem').filter({ hasText: 'desk-fan' });
+  await page.getByLabel('Summary').fill('Quiet at night'); // typed, not saved yet
+  await row.getByRole('button', { name: 'Publish desk-fan' }).click();
+  await expect(row).toContainText('Published');
+  await expect(page.getByLabel('Status')).toHaveValue('published');
+  await expect(page.getByLabel('Summary')).toHaveValue('Quiet at night');
+
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+  expect(await storedItem(page, id)).toMatchObject({ status: 'published', summary: 'Quiet at night' });
+
+  await row.getByRole('button', { name: 'Unpublish desk-fan' }).click();
+  await expect(page.getByLabel('Status')).toHaveValue('draft');
+});
+
+test('D2: reopening a form shows changes made in another tab, so saving it does not undo them', async ({ page }) => {
+  await signIn(page);
+  const { id } = await createItem(page, 'cable-clip', { tags: ['old'] });
+  await page.goto(`/admin/items/${id}`);
+  await expect(page.getByLabel('Tags')).toHaveValue('old');
+  await page.getByRole('link', { name: 'Add item' }).click();
+  await expect(page.getByRole('heading', { name: 'Add item' })).toBeVisible();
+
+  const { id: _id, createdAt: _c, updatedAt: _u, ...input } = await storedItem(page, id);
+  const res = await page.request.put(`/api/admin/items/${id}`, {
+    data: { ...input, summary: 'Changed in another tab', tags: ['new', 'desk'] },
+  });
+  expect(res.status()).toBe(200);
+
+  await items(page).getByRole('link', { name: 'cable-clip' }).click();
+  await expect(page.getByLabel('Summary')).toHaveValue('Changed in another tab');
+  await expect(page.getByLabel('Tags')).toHaveValue('new, desk');
+  await page.getByLabel('Price label').fill('Free');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+  expect(await storedItem(page, id)).toMatchObject({
+    summary: 'Changed in another tab',
+    tags: ['new', 'desk'],
+    priceLabel: 'Free',
+  });
+});
+
+test('D4: a failed refresh while a form is open says so and keeps what was typed', async ({ page }) => {
+  await signIn(page);
+  const { id } = await createItem(page, 'foot-rest');
+  await page.goto(`/admin/items/${id}`);
+  await page.getByLabel('Summary').fill('Typed on a train');
+  await page.route(`**/api/admin/items/${id}`, (route) => route.abort());
+  await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange'))); // coming back to the tab refetches
+  await expect(page.getByRole('alert')).toContainText("Couldn't check this item for newer changes.");
+  await expect(page.getByLabel('Summary')).toHaveValue('Typed on a train');
+});
+
 test('D2: delete asks for confirmation first', async ({ page }) => {
   await signIn(page);
   const { id } = await createItem(page, 'old-mouse');

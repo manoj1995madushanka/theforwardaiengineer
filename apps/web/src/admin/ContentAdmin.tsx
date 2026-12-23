@@ -206,15 +206,10 @@ function EditEntry({ kind }: { kind: Kind }) {
   const entry = useQuery({ queryKey: [api(kind, id)], queryFn: () => get<Stored>(api(kind, id)), staleTime: 0 });
 
   if (entry.isPending) return <Loading>Loading the {kind.singular}</Loading>;
-  if (entry.isError) {
-    const gone = entry.error instanceof RequestError && entry.error.status === 404;
-    return gone ? (
-      <Empty>This {kind.singular} no longer exists. Choose another from the list.</Empty>
-    ) : (
-      <Failed retry={() => void entry.refetch()}>Couldn't load the {kind.singular}.</Failed>
-    );
-  }
-  return (
+  if (entry.error instanceof RequestError && entry.error.status === 404)
+    return <Empty>This {kind.singular} no longer exists. Choose another from the list.</Empty>;
+  if (!entry.data) return <Failed retry={() => void entry.refetch()}>Couldn't load the {kind.singular}.</Failed>;
+  const form = (
     <EntityForm
       key={id}
       heading={`Edit ${kind.singular}`}
@@ -235,5 +230,14 @@ function EditEntry({ kind }: { kind: Kind }) {
         void navigate(`/admin/${kind.path}`, { replace: true });
       }}
     />
+  );
+  // A failed refresh keeps the form, and what was typed in it, on screen.
+  return (
+    <>
+      {entry.isError && (
+        <Failed retry={() => void entry.refetch()}>Couldn't check this {kind.singular} for newer changes.</Failed>
+      )}
+      {form}
+    </>
   );
 }
