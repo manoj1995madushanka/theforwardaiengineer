@@ -116,4 +116,4 @@ Only colour changes, over 120 ms, and only when `prefers-reduced-motion: no-pref
 
 - Photos are Manoj's own, never copied from shops. They are cropped to 16:9 with `object-fit: cover`, carry `width`, `height` and `alt` from `ImageView`, and load lazily below the fold.
 - Icons are inline SVG. The brand mark is the arrow sign in the mockup's header, also used as `/favicon.svg`.
-- `/og.png` (1200×630): a yellow panel with the arrow sign, the name and the headline in Barlow Semi Condensed. Task T17 makes it by screenshotting a small HTML page with Playwright.
+- `/og.png` (1200×630): a yellow panel with the arrow sign, the name and the headline in Barlow Semi Condensed. It is a Playwright screenshot of [design/og.html](design/og.html), which holds the command. Make it again when the name or headline changes.

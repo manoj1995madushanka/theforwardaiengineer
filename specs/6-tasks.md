@@ -95,7 +95,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
 
 ## Phase 4: Launch
 
-- [ ] **T17 Head tags, structured data, sitemap, robots, social image** (G2)
+- [x] **T17 Head tags, structured data, sitemap, robots, social image** (G2)
   - Read: [3-data-and-api.md](3-data-and-api.md), "Head tags" and "Feeds and crawlers".
   - Complete `HeadService` for every row of the table. Add `sitemap.xml` and `robots.txt`. Make `/og.png`.
   - Done when an API test checks each row of the head-tag table (status, title, canonical link), the JSON-LD parses, and the sitemap lists only published pages. `og.png` is 1200×630.

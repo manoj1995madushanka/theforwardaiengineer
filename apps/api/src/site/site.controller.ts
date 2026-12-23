@@ -9,6 +9,7 @@ import { renderHead } from './head.js';
 import { HeadService } from './head.service.js';
 import { renderRss } from './rss.js';
 import { SiteService } from './site.service.js';
+import { renderSitemap } from './sitemap.js';
 
 export const WEB_DIST = join(import.meta.dirname, '../../../web/dist');
 
@@ -44,8 +45,21 @@ export class SiteController {
     return renderRss(await this.posts.feed(env.SITE_URL), env.SITE_URL);
   }
 
-  // sitemap.xml and robots.txt (T17) go here, above the catch-all.
+  @Get('sitemap.xml')
+  @Header('Content-Type', 'application/xml; charset=utf-8')
+  @Header('Cache-Control', 'no-cache')
+  async sitemap() {
+    return renderSitemap(await this.site.pages(), env.SITE_URL);
+  }
 
+  /** It doesn't mention /admin: a page blocked here can't show crawlers its noindex. */
+  @Get('robots.txt')
+  @Header('Content-Type', 'text/plain; charset=utf-8')
+  robots() {
+    return `User-agent: *\nAllow: /\n\nSitemap: ${env.SITE_URL}/sitemap.xml\n`;
+  }
+
+  // Routes with a fixed path go above this one.
   /** Every other GET: the React app, with this page's head tags already written in. */
   @Get('{*path}')
   async page(@Req() req: Request, @Res() res: Response) {

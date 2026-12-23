@@ -1,5 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { profile } from '@portfolio/shared';
+import { env } from '../env.js';
 import { PostsService } from '../posts/posts.service.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { CategoriesService } from '../store/categories.service.js';
@@ -11,6 +12,8 @@ import { BLOG_DESCRIPTION } from './rss.js';
 /** "<page> | Manoj Madushanka". Home uses the name and role instead. */
 const title = (page: string) => `${page} | ${profile.name}`;
 
+const manoj = { '@type': 'Person', name: profile.name, url: `${env.SITE_URL}/` };
+
 const notFound = (path: string): PageMeta => ({
   status: 404,
   path,
@@ -18,6 +21,12 @@ const notFound = (path: string): PageMeta => ({
   description: 'This page does not exist.',
   noindex: true,
 });
+
+/** Any other error stays an error: a 404 would tell search engines to drop the page. */
+const nullIfMissing = (error: unknown) => {
+  if (error instanceof NotFoundException) return null;
+  throw error;
+};
 
 /** Head tags for each route. The full table is in specs/3-data-and-api.md, "Head tags". */
 @Injectable()
@@ -32,7 +41,19 @@ export class HeadService {
 
   async forPath(path: string): Promise<PageMeta> {
     if (path === '/')
-      return { status: 200, path, title: `${profile.name} | ${profile.role}`, description: profile.headline };
+      return {
+        status: 200,
+        path,
+        title: `${profile.name} | ${profile.role}`,
+        description: profile.headline,
+        jsonLd: {
+          '@context': 'https://schema.org',
+          ...manoj,
+          jobTitle: profile.role,
+          sameAs: [profile.links.linkedin, profile.links.github, profile.links.youtube],
+          address: { '@type': 'PostalAddress', addressLocality: 'Colombo', addressCountry: 'LK' },
+        },
+      };
     if (path === '/about') return { status: 200, path, title: title('About'), description: profile.summary };
     if (path === '/admin' || path.startsWith('/admin/'))
       return { status: 200, path, title: title('Admin'), description: 'Sign in', noindex: true };
@@ -44,7 +65,7 @@ export class HeadService {
     }
     const project = /^\/work\/([^/]+)$/.exec(path);
     if (project) {
-      const found = await this.projects.bySlug(project[1]).catch(() => null);
+      const found = await this.projects.bySlug(project[1]).catch(nullIfMissing);
       if (!found) return notFound(path);
       return { status: 200, path, title: title(found.title), description: found.summary };
     }
@@ -67,7 +88,7 @@ export class HeadService {
 
     const item = /^\/store\/([^/]+)\/([^/]+)$/.exec(path);
     if (item) {
-      const found = await this.items.bySlug(item[2]).catch(() => null);
+      const found = await this.items.bySlug(item[2]).catch(nullIfMissing);
       if (!found) return notFound(path);
       const canonical = `/store/${found.category.slug}/${found.slug}`;
       if (canonical !== path) return { ...notFound(path), redirect: canonical }; // the item moved to another category
@@ -80,9 +101,23 @@ export class HeadService {
     }
     const post = /^\/blog\/([^/]+)$/.exec(path);
     if (post) {
-      const found = await this.posts.bySlug(post[1]).catch(() => null);
+      const found = await this.posts.publishedRow(post[1]).catch(nullIfMissing);
       if (!found) return notFound(path);
-      return { status: 200, path, title: title(found.title), description: found.summary };
+      return {
+        status: 200,
+        path,
+        title: title(found.title),
+        description: found.summary,
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          headline: found.title,
+          description: found.summary,
+          datePublished: found.publishedAt,
+          dateModified: found.updatedAt,
+          author: manoj,
+        },
+      };
     }
 
     if (path === '/videos') {

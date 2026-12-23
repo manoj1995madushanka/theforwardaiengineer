@@ -55,11 +55,14 @@ export class PostsService extends CrudService<Post, PostInput> {
       publishedAt: publishedAt!,
     }));
   }
-  /** B2: a post written elsewhere has no page here, so it is not found. */
   async bySlug(slug: string) {
+    return toView(await this.publishedRow(slug));
+  }
+  /** For the head tags, which also need the date of the last edit. B2: a post written elsewhere has no page here. */
+  async publishedRow(slug: string) {
     const where = { slug, status: 'published' as const, externalUrl: IsNull() };
     const row = await this.repo.findOne({ where, relations: { image: true } });
     if (!row) throw new NotFoundException(`No published post "${slug}"`);
-    return toView(row);
+    return row;
   }
 }

@@ -39,3 +39,32 @@ test('the title and focus follow client-side navigation', async ({ page }) => {
   await expect(page.locator('title')).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 });
+
+test('G2: a browser accepts the structured data, the social image and the sitemap', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text())); // such as a blocked JSON-LD script
+  await page.goto('/');
+  const jsonLd = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(JSON.parse(jsonLd!)).toMatchObject({ '@type': 'Person', name: 'Manoj Madushanka' });
+
+  const image = await page.evaluate(async () => {
+    const { content } = document.querySelector<HTMLMetaElement>('meta[property="og:image"]')!;
+    const type = (await fetch(content)).headers.get('content-type');
+    const img = new Image();
+    img.src = content;
+    await img.decode();
+    return [type, img.naturalWidth, img.naturalHeight];
+  });
+  expect(image).toEqual(['image/png', 1200, 630]);
+
+  const sitemap = await page.evaluate(async () => {
+    const xml = new DOMParser().parseFromString(await (await fetch('/sitemap.xml')).text(), 'application/xml');
+    return {
+      error: xml.querySelector('parsererror')?.textContent ?? null,
+      pages: [...xml.querySelectorAll('urlset > url > loc')].map((loc) => new URL(loc.textContent).pathname),
+    };
+  });
+  expect(sitemap.error).toBeNull();
+  expect(sitemap.pages).toEqual(expect.arrayContaining(['/', '/about', '/work', '/work/offer-tracker']));
+  expect(errors).toEqual([]);
+});
