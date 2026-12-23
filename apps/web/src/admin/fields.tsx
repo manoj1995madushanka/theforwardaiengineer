@@ -24,6 +24,7 @@ export type Field = Base &
     | { kind: 'tags' }
     | { kind: 'markdown' }
     | { kind: 'image' }
+    | { kind: 'youtube'; fills: string } // stores the video's id, and fills the field named here with its title
   );
 
 /** Fields several kinds of content share. */

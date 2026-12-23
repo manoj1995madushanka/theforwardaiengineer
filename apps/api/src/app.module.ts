@@ -12,6 +12,7 @@ import { PostsModule } from './posts/posts.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { SiteModule } from './site/site.module.js';
 import { StoreModule } from './store/store.module.js';
+import { VideosModule } from './videos/videos.module.js';
 
 @Module({
   imports: [
@@ -22,8 +23,8 @@ import { StoreModule } from './store/store.module.js';
     StoreModule,
     ProjectsModule,
     PostsModule,
+    VideosModule,
     MarkdownModule,
-    // VideosModule (T15) goes here.
     McpModule.forRoot({ name: 'theforwardaiengineer', version: '1.0.0', include: [McpToolsModule] }),
     McpToolsModule, // T20 adds the other tools
     SiteModule, // keep last: its catch-all route must come after every other route

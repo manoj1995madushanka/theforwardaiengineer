@@ -73,7 +73,7 @@ All need the session cookie, or they return 401. `<kind>` is `categories`, `item
 | `POST /api/admin/markdown` | `markdownPreviewInput` | `{ html }`, rendered exactly as published |
 | `POST /api/admin/videos/lookup` | `videoLookupInput` | `{ youtubeId, title, thumbnailUrl }` |
 
-**Video lookup.** The server takes the id from the link with `youtubeIdFromUrl` and calls `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<id>&format=json`, which needs no API key. It never fetches the URL the admin typed. The thumbnail is `https://i.ytimg.com/vi/<id>/hqdefault.jpg`. If YouTube doesn't find the video, the response is 422, "url: YouTube didn't find this video, or it can't be embedded". After 5 seconds without an answer, the response is 502.
+**Video lookup.** The server takes the id from the link with `youtubeIdFromUrl` and calls `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<id>&format=json`, which needs no API key. It never fetches the URL the admin typed. The thumbnail is `https://i.ytimg.com/vi/<id>/hqdefault.jpg`. If YouTube refuses the video (it answers 400, 401, 403 or 404), the response is 422, "url: YouTube didn't find this video, or it can't be embedded". After 5 seconds without an answer, or if YouTube can't be reached or answers with anything else that holds no title, the response is 502, "url: YouTube didn't answer. Try again, or type the title yourself.": the video may be fine, so it can still be saved.
 
 ### Errors
 
@@ -87,6 +87,7 @@ Every error has the `ApiError` shape. Messages that belong to a field start with
 | 404 | No such record, or not published | Text |
 | 409 | A unique value is taken, a referenced record is gone, or a category still has items | `"slug: Already used"`, `"categoryId: This no longer exists"` |
 | 413, 422 | An upload is too large, or isn't an image | `"file: Not a readable image"` |
+| 422, 502 | The video lookup failed | See "Video lookup" |
 | 429 | Too many requests | Nest's text |
 
 ## Head tags

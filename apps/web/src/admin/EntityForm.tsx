@@ -13,6 +13,7 @@ import {
   type Field,
   type Values,
 } from './fields.js';
+import { VideoLinkField } from './VideoLinkField.js';
 
 /** What EntityForm needs from a contract schema. Typed by shape, so the web app needs no Zod types. */
 export interface Schema {
@@ -112,9 +113,11 @@ export function EntityForm({
     form.current?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus();
   }, [errors]);
 
-  const set = (name: string, value: unknown) => {
+  const set = (name: string, value: unknown) => change(name, () => value);
+  const change = (name: string, to: (current: unknown) => unknown) => {
     leaving.current = false;
     setValues((v) => {
+      const value = to(v[name]);
       const next = { ...v, [name]: value };
       const slug = fields.find((f) => f.kind === 'slug');
       if (slug && slug.kind === 'slug' && slug.from === name && !slugEdited) next[slug.name] = slugify(String(value));
@@ -209,6 +212,19 @@ export function EntityForm({
             hint={hint}
             value={(value as string | null) ?? null}
             onChange={(v) => set(field.name, v)}
+            error={error}
+          />
+        );
+      case 'youtube':
+        return (
+          <VideoLinkField
+            id={id}
+            label={label}
+            hint={hint}
+            value={String(value ?? '')}
+            onChange={(v) => set(field.name, v)}
+            title={String(values[field.fills] ?? '')}
+            onTitle={(next) => change(field.fills, (current) => next(String(current ?? '')))}
             error={error}
           />
         );

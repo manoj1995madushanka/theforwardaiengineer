@@ -344,6 +344,185 @@ test.describe('posts', () => {
   });
 });
 
+test.describe('videos', () => {
+  // The server asks YouTube, out of the browser's reach, so the lookup's answer is replaced as well as the thumbnail.
+  const thumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+  const linkTo = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+  const [FIRST, SECOND, MISSING, SILENT] = ['first-video', 'secondvideo', 'missing_vid', 'silent__vid'];
+  const refused = "YouTube didn't find this video, or it can't be embedded";
+  const silent = "YouTube didn't answer. Try again, or type the title yourself.";
+
+  /** Opens the videos in the admin. Returns the links the page looked up, in order. */
+  async function openVideos(page: Page) {
+    const asked: string[] = [];
+    await page.route('https://i.ytimg.com/**', (route) =>
+      route.fulfill({ contentType: 'image/png', body: png.buffer }),
+    );
+    await page.route('**/api/admin/videos/lookup', (route) => {
+      const { url } = route.request().postDataJSON() as { url: string };
+      asked.push(url);
+      const fail = (status: number, message: string) =>
+        route.fulfill({ status, json: { statusCode: status, message } });
+      if (url.includes(MISSING!)) return fail(422, `url: ${refused}`);
+      if (url.includes(SILENT!)) return fail(502, `url: ${silent}`);
+      const youtubeId = url.includes(FIRST!) ? FIRST! : SECOND!;
+      const title = youtubeId === FIRST ? 'Agents, explained' : 'MCP in ten minutes';
+      return route.fulfill({ json: { youtubeId, title, thumbnailUrl: thumbnail(youtubeId) } });
+    });
+    await signIn(page);
+    await page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Videos' }).click();
+    return asked;
+  }
+  async function newVideo(page: Page) {
+    const asked = await openVideos(page);
+    await addVideo(page);
+    return asked;
+  }
+  async function addVideo(page: Page) {
+    await page.getByRole('link', { name: 'Add video' }).click();
+    await expect(page.getByRole('heading', { name: 'Add video' })).toBeVisible();
+  }
+  const link = (page: Page) => page.getByLabel('YouTube link');
+  const title = (page: Page) => page.getByLabel('Title', { exact: true });
+  const photo = (page: Page) => page.getByRole('img', { name: 'Thumbnail' });
+  const save = async (page: Page) => {
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+  };
+  const remove = async (page: Page) => {
+    page.once('dialog', (d) => void d.accept());
+    await page.getByRole('button', { name: 'Delete' }).click();
+    await expect(page).toHaveURL(/\/admin\/videos$/);
+  };
+
+  test('D6: pasting a YouTube link fills in the title and thumbnail, and the video can be published', async ({
+    page,
+  }) => {
+    const asked = await newVideo(page);
+    await expect(photo(page)).toHaveCount(0);
+    await link(page).fill(`https://youtu.be/${FIRST}?si=tracking`);
+    await expect(title(page)).toHaveValue('Agents, explained');
+    await expect(photo(page)).toHaveAttribute('src', thumbnail(FIRST!));
+    expect(await photo(page).evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    expect(asked).toEqual([`https://youtu.be/${FIRST}?si=tracking`]);
+
+    await page.getByLabel('Note').fill('Start here');
+    await page.getByLabel('Tags').fill('Agents');
+    await page.getByLabel('Status').selectOption('published');
+    await save(page);
+    expect(await (await page.request.get('/api/videos')).json()).toMatchObject([
+      { youtubeId: FIRST, title: 'Agents, explained', note: 'Start here', tags: ['agents'] },
+    ]);
+
+    // Opened again, the stored id shows as a link with its thumbnail, and YouTube isn't asked again.
+    await page.reload();
+    await expect(link(page)).toHaveValue(linkTo(FIRST!));
+    await expect(photo(page)).toBeVisible();
+    expect(asked).toHaveLength(1);
+    await remove(page);
+  });
+
+  test("D6, D4: a title already typed is kept, and YouTube's is offered beside it", async ({ page }) => {
+    await newVideo(page);
+    await title(page).fill('My own title');
+    await link(page).fill(linkTo(FIRST!));
+    const offer = page.getByRole('status').filter({ hasText: 'Agents, explained' });
+    await expect(offer).toBeVisible();
+    await expect(title(page)).toHaveValue('My own title');
+    await page.getByRole('button', { name: "Use YouTube's title" }).click();
+    await expect(title(page)).toHaveValue('Agents, explained');
+    await expect(offer).toHaveCount(0);
+
+    // A title that came from YouTube follows the link. One that was edited doesn't.
+    await link(page).fill(linkTo(SECOND!));
+    await expect(title(page)).toHaveValue('MCP in ten minutes');
+    await title(page).fill('MCP, my way');
+    await link(page).fill(linkTo(FIRST!));
+    await expect(offer).toBeVisible();
+    await expect(title(page)).toHaveValue('MCP, my way');
+  });
+
+  test("D6, D4: a video YouTube doesn't have is refused beside the link, and can't be saved", async ({ page }) => {
+    await newVideo(page);
+    await title(page).fill('Gone');
+    await link(page).fill(linkTo(MISSING!));
+    await expect(link(page)).toHaveAccessibleDescription(new RegExp(refused));
+    await expect(photo(page)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(link(page)).toBeFocused();
+    await expect(link(page)).toHaveValue(linkTo(MISSING!));
+    await expect(link(page)).toHaveAccessibleDescription(new RegExp(refused));
+    expect(await (await page.request.get('/api/admin/videos')).json()).toEqual([]);
+
+    await link(page).fill('hello-world'); // the length of an id, but not a link
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(link(page)).toHaveAccessibleDescription(/Paste a link to a YouTube video/);
+    await expect(link(page)).toHaveValue('hello-world');
+    await expect(title(page)).toHaveValue('Gone');
+  });
+
+  test('D6: when YouTube does not answer, the lookup can be tried again or the title typed by hand', async ({
+    page,
+  }) => {
+    const asked = await newVideo(page);
+    await link(page).fill(linkTo(SILENT!));
+    const said = page.getByRole('status').filter({ hasText: silent });
+    await expect(said).toBeVisible();
+    await said.getByRole('button', { name: 'Try again' }).click();
+    await expect.poll(() => asked).toHaveLength(2);
+    await expect(said).toBeVisible();
+    await title(page).fill('Typed by hand');
+    await save(page);
+    await remove(page);
+  });
+
+  test('D6: only the answer for the last link pasted counts', async ({ page }) => {
+    await newVideo(page);
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route('**/api/admin/videos/lookup', async (route) => {
+      if ((route.request().postDataJSON() as { url: string }).url.includes(MISSING!)) await held;
+      await route.fallback();
+    });
+    await link(page).fill(linkTo(MISSING!));
+    await expect(page.getByRole('status').filter({ hasText: 'Looking up the video' })).toBeVisible();
+    await link(page).fill(linkTo(SECOND!));
+    await expect(title(page)).toHaveValue('MCP in ten minutes');
+    const late = page.waitForResponse((r) => r.status() === 422);
+    release();
+    await late;
+    await save(page);
+    await expect(link(page)).toHaveValue(linkTo(SECOND!));
+    await remove(page);
+  });
+
+  test('D2, D4: a video already added is refused beside its link, and the list publishes and unpublishes', async ({
+    page,
+  }) => {
+    await newVideo(page);
+    await link(page).fill(linkTo(FIRST!));
+    await expect(title(page)).toHaveValue('Agents, explained');
+    await save(page);
+    await addVideo(page);
+    await link(page).fill(`https://youtu.be/${FIRST}`);
+    await expect(title(page)).toHaveValue('Agents, explained');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(link(page)).toHaveAccessibleDescription(/Already used/);
+    await expect(link(page)).toHaveValue(`https://youtu.be/${FIRST}`);
+
+    page.once('dialog', (d) => void d.accept()); // leaving the refused form
+    const list = page.getByRole('list', { name: 'Videos' });
+    await list.getByRole('link', { name: 'Agents, explained' }).click();
+    await expect(page.getByRole('heading', { name: 'Edit video' })).toBeVisible();
+    await list.getByRole('button', { name: 'Publish Agents, explained' }).click();
+    await expect(page.getByLabel('Status')).toHaveValue('published');
+    await expect(page.getByLabel('Publish date')).not.toHaveValue('');
+    await list.getByRole('button', { name: 'Unpublish Agents, explained' }).click();
+    await expect(page.getByLabel('Status')).toHaveValue('draft');
+    await remove(page);
+  });
+});
+
 test('D2: delete asks for confirmation first', async ({ page }) => {
   await signIn(page);
   const { id } = await createItem(page, 'old-mouse');
@@ -428,6 +607,7 @@ test('D8: a category that still has items cannot be deleted, and says how many t
 for (const [kind, first] of [
   ['item', 'Name'],
   ['post', 'Title'],
+  ['video', 'Title'],
 ] as const)
   test(`G4: the signed-in ${kind} list and form have no accessibility errors in either theme, and fit a phone`, async ({
     page,

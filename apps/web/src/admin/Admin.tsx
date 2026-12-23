@@ -8,6 +8,7 @@ import { Failed, Loading } from '../components/States.js';
 import { PostsAdmin } from './posts.js';
 import { ProjectsAdmin } from './projects.js';
 import { CategoriesAdmin, ItemsAdmin } from './store.js';
+import { VideosAdmin } from './videos.js';
 
 const ME = ['/api/auth/me'];
 
@@ -54,7 +55,7 @@ export default function Admin() {
   );
 }
 
-/** Signed in: one list and form per kind of content. Videos (T15) join here. */
+/** Signed in: one list and form per kind of content. */
 function AdminShell() {
   return (
     <Routes>
@@ -62,6 +63,7 @@ function AdminShell() {
       <Route path="categories/*" element={<CategoriesAdmin />} />
       <Route path="projects/*" element={<ProjectsAdmin />} />
       <Route path="posts/*" element={<PostsAdmin />} />
+      <Route path="videos/*" element={<VideosAdmin />} />
       <Route path="*" element={<Navigate to="/admin/items" replace />} />
     </Routes>
   );

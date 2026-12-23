@@ -61,6 +61,7 @@ const SECTIONS = [
   ['categories', 'Categories'],
   ['projects', 'Projects'],
   ['posts', 'Posts'],
+  ['videos', 'Videos'],
 ] as const;
 
 /** The list on the left and the form on the right above 820 px (specs/4-design.md, "Admin"). */

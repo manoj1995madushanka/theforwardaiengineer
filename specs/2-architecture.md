@@ -193,6 +193,7 @@ Copy the store module ([reference/apps/api/src/store](reference/apps/api/src/sto
   - It warns before leaving with unsaved changes, using React Router's `useBlocker` and `beforeunload`.
   - Its image field uploads, previews and requires a description.
   - Its Markdown field has Write and Preview tabs (`POST /api/admin/markdown`) and an "Insert image" button that uploads and inserts `![description](/media/<id>)`.
+  - Its YouTube field takes a link and stores the video's id. It looks each new link up and fills in the title, unless another title was typed or saved: then it keeps that one and offers YouTube's beside it. A video that YouTube refuses can't be saved; when YouTube doesn't answer, it can, with a title typed by hand.
   - Before showing a form, `/admin` calls `GET /api/auth/me`. A 401 shows the sign-in form.
 
 ## Development

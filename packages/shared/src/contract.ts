@@ -127,7 +127,7 @@ export const postInput = z
   });
 
 export const videoInput = z.strictObject({
-  youtubeId: z.string().regex(/^[\w-]{11}$/, 'Not a YouTube video id'),
+  youtubeId: z.string().regex(/^[\w-]{11}$/, 'Paste a link to a YouTube video'),
   title: line(120),
   note: line(280).nullable().default(null),
   tags,
@@ -233,6 +233,13 @@ export interface VideoView {
   note: string | null;
   tags: string[];
   publishedAt: string;
+}
+
+/** What `POST /api/admin/videos/lookup` found on YouTube. */
+export interface VideoLookup {
+  youtubeId: string;
+  title: string;
+  thumbnailUrl: string;
 }
 
 /** What the admin lists and forms receive: the stored input plus server fields. */

@@ -69,7 +69,7 @@ export const useItems = () => useQuery({ queryKey: ['/api/items'], queryFn: () =
 export const useItem = (slug: string) =>
   useQuery({ queryKey: [`/api/items/${slug}`], queryFn: () => get<ItemView>(`/api/items/${slug}`) });
 
-/** Newest first. The videos API comes in T15; until then that section has no content. */
+/** Newest first, like the videos below. */
 export const usePosts = () => useQuery({ queryKey: ['/api/posts'], queryFn: () => get<PostSummary[]>('/api/posts') });
 
 export const usePost = (slug: string) =>

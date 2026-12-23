@@ -85,7 +85,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
   - Add `rss.xml` to `SiteController` above the catch-all, and the RSS link to `index.html`.
   - Done when browser tests prove: newest first, with reading time and tags (B1); a linked post opens the other site and names it (B2); code blocks have Copy buttons (B3). `curl -s localhost:3000/rss.xml | xmllint --noout -` passes, and the feed holds at most 20 posts (B4).
 
-- [ ] **T15 Videos API, lookup and admin** (D6)
+- [x] **T15 Videos API, lookup and admin** (D6)
   - Read: [3-data-and-api.md](3-data-and-api.md), "Video lookup".
   - Done when API tests, with YouTube's reply replaced by a stub, prove: a found video returns its title; a missing one returns 422; no answer within 5 seconds returns 502. A browser test pastes a link and sees the title filled in (D6).
 
