@@ -66,7 +66,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
   - Read: [4-design.md](4-design.md), "Project list".
   - Done when browser tests show `/work` listing the six seeded projects with work first, and `/work/offer-tracker` showing its headings and repository link (W2). An unknown project returns 404.
 
-- [ ] **T11 About page and CV** (A1, A2)
+- [x] **T11 About page and CV** (A1, A2)
   - Read: [1-product.md](1-product.md), "Content rules"; the mockup's About page.
   - Build About from `profile`: experience as a vertical line, education, certifications, awards, skills, contact links. The CV buttons appear only when `profile.cv` is set.
   - Done when a browser test finds every employer and both degrees (A1). Manoj adds `apps/web/public/manoj-madushanka-cv.pdf`, with no phone number, and sets `"cv": "/manoj-madushanka-cv.pdf"`; he confirms the number is absent by opening the file (A2). `git grep -nE '\+94[ )-]*7[0-9]'` (any Sri Lankan mobile number) finds nothing.
@@ -130,5 +130,5 @@ These are not agent tasks, and the site works without them: empty sections stay 
 - [ ] Store items, with his own photos and his reasons. Amazon links need an approved Associates account; check that Sri Lanka is eligible before adding any.
 - [ ] The first blog post, written here or linked from Medium or LinkedIn.
 - [ ] The first video on YouTube.
-- [ ] The CV without the phone number (T11).
+- [x] The CV without the phone number (T11).
 - [ ] Longer case studies for the work projects, within what his employers allow.
