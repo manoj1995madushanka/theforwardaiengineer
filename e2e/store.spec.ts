@@ -89,8 +89,9 @@ const groups = (page: Page) => page.getByRole('region');
 test('S1: /store groups published items by category, in admin order, and hides empty categories', async ({ page }) => {
   await page.goto('/store');
   await expect(page.getByRole('heading', { level: 1, name: 'Store' })).toBeVisible();
+  // The h1 shows while the items load, and allTextContents doesn't wait, so wait for a group first.
+  await expect(groups(page).getByRole('heading', { level: 2, name: 'Gadgets' })).toBeVisible();
   const names = await groups(page).getByRole('heading', { level: 2 }).allTextContents();
-  expect(names.indexOf('GGadgets')).toBeGreaterThanOrEqual(0);
   expect(names.indexOf('GGadgets')).toBeLessThan(names.indexOf('MCPAI MCP'));
   expect(names).not.toContain('SKAI Skills'); // nothing published there
 
