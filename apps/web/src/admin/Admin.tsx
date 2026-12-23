@@ -5,6 +5,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { request, RequestError } from '../api.js';
 import { H1, Page } from '../components/Page.js';
 import { Failed, Loading } from '../components/States.js';
+import { ProjectsAdmin } from './projects.js';
 import { CategoriesAdmin, ItemsAdmin } from './store.js';
 
 const ME = ['/api/auth/me'];
@@ -52,12 +53,13 @@ export default function Admin() {
   );
 }
 
-/** Signed in: one list and form per kind of content. Projects (T09), posts (T13) and videos (T15) join here. */
+/** Signed in: one list and form per kind of content. Posts (T13) and videos (T15) join here. */
 function AdminShell() {
   return (
     <Routes>
       <Route path="items/*" element={<ItemsAdmin />} />
       <Route path="categories/*" element={<CategoriesAdmin />} />
+      <Route path="projects/*" element={<ProjectsAdmin />} />
       <Route path="*" element={<Navigate to="/admin/items" replace />} />
     </Routes>
   );

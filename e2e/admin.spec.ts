@@ -175,6 +175,43 @@ test('D4: a failed refresh while a form is open says so and keeps what was typed
   await expect(page.getByLabel('Summary')).toHaveValue('Typed on a train');
 });
 
+test('D2: edits a seeded project', async ({ page }) => {
+  await signIn(page);
+  const inPublic = async () => (await page.request.get('/api/projects/shuttler')).json();
+  const before = await inPublic();
+  await page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Projects' }).click();
+  const list = page.getByRole('list', { name: 'Projects' });
+  await expect(list.getByRole('listitem')).toHaveCount(6);
+  await list.getByRole('link', { name: before.title }).click();
+  await expect(page.getByLabel('Title')).toHaveValue(before.title);
+  await expect(page.getByLabel('Kind')).toHaveValue('personal');
+  await expect(page.getByLabel('Stack')).toHaveValue(before.stack.join(', '));
+  await expect(page.getByLabel('Repository link')).toHaveValue(before.repoUrl);
+
+  const save = async () => {
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+  };
+  await page.getByLabel('Summary').fill('Edited in the admin');
+  await page.getByLabel('Stack').fill('Next.js, Edited');
+  await page.getByLabel('Body').fill('## Edited');
+  await page.getByLabel('Live link').fill('https://example.com/live');
+  await save();
+  const after = await inPublic();
+  expect(after).toMatchObject({
+    ...before,
+    summary: 'Edited in the admin',
+    stack: ['Next.js', 'Edited'],
+    bodyHtml: expect.stringContaining('Edited</h2>'),
+    liveUrl: 'https://example.com/live',
+  });
+
+  // Clearing an optional link stores "none", not an empty string the contract would refuse.
+  await page.getByLabel('Live link').fill('');
+  await save();
+  expect((await inPublic()).liveUrl).toBeNull();
+});
+
 test('D2: delete asks for confirmation first', async ({ page }) => {
   await signIn(page);
   const { id } = await createItem(page, 'old-mouse');

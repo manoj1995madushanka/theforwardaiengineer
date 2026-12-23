@@ -24,6 +24,25 @@ export type Field = Base &
     | { kind: 'image' }
   );
 
+/** Fields several kinds of content share. */
+export const status: Field = {
+  kind: 'select',
+  name: 'status',
+  label: 'Status',
+  options: [
+    { value: 'draft', label: 'Draft' },
+    { value: 'published', label: 'Published' },
+  ],
+  half: true,
+};
+export const sortOrder: Field = {
+  kind: 'number',
+  name: 'sortOrder',
+  label: 'Sort order',
+  hint: 'Lower comes first.',
+  half: true,
+};
+
 export const labelOf = (field: Field, values: Values) =>
   typeof field.label === 'function' ? field.label(values) : field.label;
 

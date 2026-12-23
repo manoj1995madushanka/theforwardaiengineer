@@ -59,6 +59,7 @@ export function SignOut() {
 const SECTIONS = [
   ['items', 'Store items'],
   ['categories', 'Categories'],
+  ['projects', 'Projects'],
 ] as const;
 
 /** The list on the left and the form on the right above 820 px (specs/4-design.md, "Admin"). */

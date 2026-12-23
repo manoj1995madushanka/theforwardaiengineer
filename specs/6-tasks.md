@@ -58,7 +58,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
 
 ## Phase 2: Work, About, Home
 
-- [ ] **T09 Projects API and admin** (W1, D2)
+- [x] **T09 Projects API and admin** (W1, D2)
   - Add `ProjectsModule` and the project form (kind, org, stack, Markdown body, links, image).
   - Done when API tests prove work comes before personal and drafts stay private (W1), and a browser test edits a seeded project (D2).
 

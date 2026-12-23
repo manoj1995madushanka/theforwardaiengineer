@@ -2,25 +2,7 @@ import { categoryInput, itemInput } from '@portfolio/shared';
 import { useQuery } from '@tanstack/react-query';
 import { get } from '../api.js';
 import { ContentAdmin, type Kind, type Stored } from './ContentAdmin.js';
-import type { Field } from './fields.js';
-
-const status: Field = {
-  kind: 'select',
-  name: 'status',
-  label: 'Status',
-  options: [
-    { value: 'draft', label: 'Draft' },
-    { value: 'published', label: 'Published' },
-  ],
-  half: true,
-};
-const sortOrder: Field = {
-  kind: 'number',
-  name: 'sortOrder',
-  label: 'Sort order',
-  hint: 'Lower comes first.',
-  half: true,
-};
+import { type Field, sortOrder, status } from './fields.js';
 
 const colours = ['blue', 'red', 'green', 'purple', 'brown', 'ink'];
 
