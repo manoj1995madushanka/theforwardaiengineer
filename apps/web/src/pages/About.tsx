@@ -7,7 +7,13 @@ const month = (ym: string | null) =>
     ? 'now'
     : new Date(`${ym}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-/** A1, simple version: everything from profile.json. T11 draws the experience as a line. */
+/** The experience line: a dark shaft down the left, with a dot at each employer. Decoration only. */
+const shaft =
+  "relative mt-6.5 pl-14 before:absolute before:top-1.5 before:bottom-0 before:left-3 before:w-4 before:bg-ink before:content-['']";
+const stop =
+  "relative pb-7.5 before:absolute before:top-[7px] before:-left-[41px] before:size-2.5 before:rounded-full before:bg-paper before:content-['']";
+
+/** A1: everything comes from profile.json. A2: the CV button appears once profile.cv is set. */
 export function About() {
   return (
     <Page title="About">
@@ -16,10 +22,12 @@ export function About() {
           <div>
             <H1>About</H1>
             <p className="mt-3.5">{profile.summary}</p>
-            <h2 className="mt-10">Experience</h2>
-            <ol className="mt-4 space-y-7">
+            <h2 id="experience" className="mt-10">
+              Experience
+            </h2>
+            <ol aria-labelledby="experience" className={shaft}>
               {profile.experience.map((job) => (
-                <li key={job.company}>
+                <li key={job.company} className={stop}>
                   <h3>{job.company}</h3>
                   <ul className="mt-1 text-muted">
                     {job.roles.map((role) => (
