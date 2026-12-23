@@ -212,6 +212,135 @@ test('D2: edits a seeded project', async ({ page }) => {
   expect((await inPublic()).liveUrl).toBeNull();
 });
 
+test.describe('posts', () => {
+  test.use({ timezoneId: 'Asia/Colombo' }); // not UTC, so a date that shifts would show
+
+  const save = async (page: Page) => {
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+  };
+  const remove = async (page: Page) => {
+    page.once('dialog', (d) => void d.accept());
+    await page.getByRole('button', { name: 'Delete' }).click();
+    await expect(page).toHaveURL(/\/admin\/posts$/);
+  };
+  async function newPost(page: Page, title: string) {
+    await signIn(page);
+    await page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Posts' }).click();
+    await page.getByRole('link', { name: 'Add post' }).click();
+    await page.getByLabel('Title').fill(title);
+    await page.getByLabel('Summary').fill('What it says');
+  }
+
+  test('D7: the post editor previews a code block, highlighted exactly as it is published', async ({ page }) => {
+    await newPost(page, 'Typed config');
+    await page
+      .getByLabel('Body', { exact: true })
+      .fill(
+        "Read it **once**:\n\n```typescript\nconst port: number = 3000; // default, unless the environment sets another one\nexport const host = 'x';\n```",
+      );
+    await page.getByRole('button', { name: 'Preview' }).click();
+    const preview = page.locator('.prose');
+    await expect(preview.locator('pre code')).toContainText('const port: number = 3000; // default');
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      const colours = await preview
+        .locator('pre .line span')
+        .evaluateAll((spans) => spans.map((s) => getComputedStyle(s).color));
+      expect(new Set(colours).size).toBeGreaterThanOrEqual(4); // keyword, name, value and comment differ
+    }
+
+    // G4: a long line scrolls inside its own box. It must not push the form off a phone's screen.
+    const desktop = page.viewportSize()!;
+    await page.setViewportSize({ width: 360, height: 740 });
+    const box = (await preview.locator('pre').boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+    await page.setViewportSize(desktop);
+
+    await page.getByLabel('Status').selectOption('published');
+    await save(page);
+    const { bodyHtml } = await (await page.request.get('/api/posts/typed-config')).json();
+    await page.getByRole('button', { name: 'Preview' }).click();
+    await expect(preview.locator('pre code')).toBeVisible();
+    const [shown, published] = await preview.evaluate((el, html) => {
+      const copy = document.createElement('div');
+      copy.innerHTML = html;
+      return [el.innerHTML, copy.innerHTML];
+    }, bodyHtml as string);
+    expect(shown).toBe(published);
+    await remove(page);
+  });
+
+  test('B2: the form refuses a body with a link, and publishing with neither, and keeps what was typed', async ({
+    page,
+  }) => {
+    await newPost(page, 'Either or');
+    const body = page.getByLabel('Body', { exact: true });
+    const link = page.getByLabel('Link to the post');
+    await page.getByLabel('Status').selectOption('published');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(body).toHaveAccessibleDescription(/Add the text or a link before publishing/);
+
+    await body.fill('Written here');
+    await link.fill('https://medium.com/@someone/a-post');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(link).toHaveAccessibleDescription(/Write the post here or link to it, not both/);
+    await expect(body).toHaveValue('Written here');
+
+    await body.fill('');
+    await page.getByLabel('Tags').fill('React, Careers');
+    await save(page);
+    const posts = await (await page.request.get('/api/posts')).json();
+    expect(posts).toMatchObject([
+      { slug: 'either-or', externalUrl: 'https://medium.com/@someone/a-post', tags: ['react', 'careers'] },
+    ]);
+    await remove(page);
+  });
+
+  test('D2: the publish date fills in on publishing, and a date typed by hand is stored in local time', async ({
+    page,
+  }) => {
+    await newPost(page, 'Dated');
+    const date = page.getByLabel('Publish date');
+    const inPublic = async () => (await (await page.request.get('/api/posts/dated')).json()).publishedAt as string;
+    await page.getByLabel('Body', { exact: true }).fill('Text');
+    await page.getByLabel('Status').selectOption('published');
+    await save(page);
+    await expect(date).toHaveValue(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/);
+    const stamped = await inPublic();
+    expect(Math.abs(Date.now() - Date.parse(stamped))).toBeLessThan(60_000);
+
+    // Saving something else must not cut the seconds off the date.
+    await page.getByLabel('Summary').fill('Edited');
+    await save(page);
+    expect(await inPublic()).toBe(stamped);
+
+    await date.fill('2025-03-01T09:00');
+    await save(page);
+    expect(await inPublic()).toBe('2025-03-01T03:30:00.000Z'); // Colombo is UTC+5:30
+    await page.reload();
+    await expect(date).toHaveValue('2025-03-01T09:00');
+
+    // Unpublishing from the list keeps the date.
+    await page.getByRole('button', { name: 'Unpublish Dated' }).click();
+    await expect(page.getByRole('button', { name: 'Publish Dated', exact: true })).toBeVisible();
+    await expect(date).toHaveValue('2025-03-01T09:00');
+    await remove(page);
+  });
+
+  test('D4: a half-typed publish date is refused, not dropped', async ({ page }) => {
+    await newPost(page, 'Half a date');
+    const date = page.getByLabel('Publish date');
+    await date.focus();
+    await page.keyboard.type('12');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(date).toHaveAccessibleDescription(/Enter the whole date and time, or clear it/);
+    await date.fill('2025-03-01T09:00');
+    await save(page);
+    await remove(page);
+  });
+});
+
 test('D2: delete asks for confirmation first', async ({ page }) => {
   await signIn(page);
   const { id } = await createItem(page, 'old-mouse');
@@ -293,16 +422,25 @@ test('D8: a category that still has items cannot be deleted, and says how many t
   await expect(page.getByRole('list', { name: 'Categories' })).toContainText('Desk');
 });
 
-test('G4: the signed-in admin list and form have no accessibility errors, in either theme', async ({ page }) => {
-  await signIn(page);
-  await page.getByRole('link', { name: 'Add item' }).click();
-  await page.getByRole('button', { name: 'Save' }).click(); // shows the field errors too
-  await expect(page.getByLabel('Name', { exact: true })).toHaveAccessibleDescription('Required');
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(violations.map((v) => `${colorScheme} ${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
-  }
-});
+for (const [kind, first] of [
+  ['item', 'Name'],
+  ['post', 'Title'],
+] as const)
+  test(`G4: the signed-in ${kind} list and form have no accessibility errors in either theme, and fit a phone`, async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.goto(`/admin/${kind}s`);
+    await page.getByRole('link', { name: `Add ${kind}` }).click();
+    await page.getByRole('button', { name: 'Save' }).click(); // shows the field errors too
+    await expect(page.getByLabel(first, { exact: true })).toHaveAccessibleDescription('Required');
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(violations.map((v) => `${colorScheme} ${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+    }
+    await page.setViewportSize({ width: 360, height: 740 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });

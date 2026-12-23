@@ -18,7 +18,7 @@ Every table has `id uuid` (default `gen_random_uuid()`), `created_at` and `updat
 ### Rules the database and services keep
 
 - **Status.** Every public query filters on `status = 'published'`. Drafts are visible only through `/api/admin/*`.
-- **Publish date.** Posts and videos saved as published with `publishedAt: null` get the current time. Unpublishing keeps the date. Projects and items have no date.
+- **Publish date.** Posts and videos saved as published with `publishedAt: null` get the current time. Unpublishing keeps the date. The date only sorts and labels an entry: one in the future doesn't hold it back. Projects and items have no date.
 - **Order.**
   - Items: category `sort_order`, then item `sort_order`, then name.
   - Projects: work before personal, then `sort_order`, then title.

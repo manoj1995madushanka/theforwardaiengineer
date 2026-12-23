@@ -8,6 +8,7 @@ import { dbOptions } from './db/data-source.js';
 import { MarkdownModule } from './markdown.controller.js';
 import { McpToolsModule } from './mcp/mcp-tools.module.js';
 import { MediaModule } from './media/media.module.js';
+import { PostsModule } from './posts/posts.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { SiteModule } from './site/site.module.js';
 import { StoreModule } from './store/store.module.js';
@@ -20,8 +21,9 @@ import { StoreModule } from './store/store.module.js';
     MediaModule,
     StoreModule,
     ProjectsModule,
+    PostsModule,
     MarkdownModule,
-    // PostsModule (T13) and VideosModule (T15) go here.
+    // VideosModule (T15) goes here.
     McpModule.forRoot({ name: 'theforwardaiengineer', version: '1.0.0', include: [McpToolsModule] }),
     McpToolsModule, // T20 adds the other tools
     SiteModule, // keep last: its catch-all route must come after every other route

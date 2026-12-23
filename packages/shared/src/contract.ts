@@ -24,7 +24,10 @@ const link = z.url({ protocol: /^https$/, error: 'Use a full https:// link' }).m
 const tags = z.array(z.string().trim().toLowerCase().min(1).max(24)).max(6).default([]);
 const image = z.uuid().nullable().default(null);
 const sortOrder = z.number().int().min(0).max(9999).default(100);
-const publishedAt = z.iso.datetime({ offset: true }).nullable().default(null);
+const publishedAt = z.iso
+  .datetime({ offset: true, error: 'Enter the whole date and time, or clear it' })
+  .nullable()
+  .default(null);
 
 export const status = z.enum(['draft', 'published']).default('draft');
 export const colour = z.enum(['blue', 'red', 'green', 'purple', 'brown', 'ink']);

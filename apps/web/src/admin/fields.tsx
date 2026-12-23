@@ -17,6 +17,7 @@ export type Field = Base &
     | { kind: 'text' | 'url' | 'textarea' | 'code'; optional?: boolean }
     | { kind: 'slug'; from: string }
     | { kind: 'number' }
+    | { kind: 'datetime' }
     | { kind: 'checkbox' }
     | { kind: 'select'; options: { value: string; label: string }[]; placeholder?: string }
     | { kind: 'tags' }
@@ -40,6 +41,14 @@ export const sortOrder: Field = {
   name: 'sortOrder',
   label: 'Sort order',
   hint: 'Lower comes first.',
+  half: true,
+};
+
+export const publishedAt: Field = {
+  kind: 'datetime',
+  name: 'publishedAt',
+  label: 'Publish date',
+  hint: "Leave empty to use the moment you publish. A future date doesn't delay it.",
   half: true,
 };
 
@@ -350,6 +359,44 @@ export function TagsInput({
         setTyped(e.target.value);
         onChange(parseTags(e.target.value));
       }}
+      className={input}
+      {...aria}
+    />
+  );
+}
+
+/** An ISO date as the local "2026-12-23T19:30" a datetime-local input needs. Empty for anything that isn't a date. */
+const toLocal = (iso: string | null) => {
+  const d = new Date(iso ?? '');
+  if (Number.isNaN(d.getTime())) return '';
+  const two = (n: number) => String(n).padStart(2, '0');
+  const day = `${String(d.getFullYear()).padStart(4, '0')}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+  return `${day}T${two(d.getHours())}:${two(d.getMinutes())}`;
+};
+
+/** A date and time in the browser's time zone, kept as ISO. A half-typed one is kept too, for the schema to refuse. */
+export function DateTimeInput({
+  id,
+  value,
+  onChange,
+  aria,
+}: {
+  id: string;
+  value: string | null;
+  onChange: (iso: string | null) => void;
+  aria: ReturnType<typeof described>;
+}) {
+  const read = (el: HTMLInputElement) =>
+    onChange(el.validity.badInput ? 'incomplete' : el.value ? new Date(el.value).toISOString() : null);
+  return (
+    <input
+      id={id}
+      type="datetime-local"
+      max="9999-12-31T23:59"
+      value={toLocal(value)}
+      onChange={(e) => read(e.target)}
+      // Browsers report no change while a date is half typed, or when a half-typed one is cleared.
+      onBlur={(e) => (e.target.validity.badInput || value === 'incomplete') && read(e.target)}
       className={input}
       {...aria}
     />

@@ -60,6 +60,7 @@ const SECTIONS = [
   ['items', 'Store items'],
   ['categories', 'Categories'],
   ['projects', 'Projects'],
+  ['posts', 'Posts'],
 ] as const;
 
 /** The list on the left and the form on the right above 820 px (specs/4-design.md, "Admin"). */
@@ -80,7 +81,7 @@ export function ContentAdmin({ kind }: { kind: Kind }) {
             </nav>
             <SignOut />
           </div>
-          <div className="grid gap-9 wide:grid-cols-[300px_1fr]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-9 wide:grid-cols-[300px_minmax(0,1fr)]">
             <div>
               <H1 className="text-[clamp(26px,3vw,36px)]">{kind.title}</H1>
               <p className="my-3.5">

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useBlocker } from 'react-router';
 import { RequestError } from '../api.js';
 import {
+  DateTimeInput,
   described,
   FieldShell,
   ImageField,
@@ -263,6 +264,16 @@ export function EntityForm({
             onChange={(e) => set(field.name, e.target.value === '' ? null : Number(e.target.value))}
             className={input}
             {...aria}
+          />
+        );
+        break;
+      case 'datetime':
+        element = (
+          <DateTimeInput
+            id={id}
+            value={(value as string | null) ?? null}
+            onChange={(v) => set(field.name, v)}
+            aria={aria}
           />
         );
         break;
