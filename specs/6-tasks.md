@@ -62,7 +62,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
   - Add `ProjectsModule` and the project form (kind, org, stack, Markdown body, links, image).
   - Done when API tests prove work comes before personal and drafts stay private (W1), and a browser test edits a seeded project (D2).
 
-- [ ] **T10 Work pages** (W1, W2)
+- [x] **T10 Work pages** (W1, W2)
   - Read: [4-design.md](4-design.md), "Project list".
   - Done when browser tests show `/work` listing the six seeded projects with work first, and `/work/offer-tracker` showing its headings and repository link (W2). An unknown project returns 404.
 

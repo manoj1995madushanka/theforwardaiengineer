@@ -135,6 +135,20 @@
   .prose > * + * {
     margin-top: 1em;
   }
+  .prose > * + :is(h2, h3) {
+    margin-top: 1.5em;
+  }
+  .prose ul {
+    padding-left: 1.25em;
+    list-style: disc;
+  }
+  .prose ol {
+    padding-left: 1.5em;
+    list-style: decimal;
+  }
+  .prose li + li {
+    margin-top: 0.4em;
+  }
   .prose pre {
     overflow-x: auto;
     border-radius: 4px;

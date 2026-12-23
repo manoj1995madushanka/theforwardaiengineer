@@ -4,6 +4,8 @@ import { type ConsoleMessage, expect, test } from '@playwright/test';
 // Checks every page must pass (G3, G4). Add each new route to this list.
 for (const [path, status] of [
   ['/', 200],
+  ['/work', 200],
+  ['/work/offer-tracker', 200],
   ['/about', 200],
   ['/admin', 200],
   ['/no-such-page', 404],
@@ -18,6 +20,7 @@ for (const [path, status] of [
     page.on('console', (m) => m.type() === 'error' && !expected(m) && errors.push(m.text()));
     expect((await page.goto(path))?.status()).toBe(status);
     await expect(page.locator('h1')).toBeVisible();
+    await expect(page.getByText(/^(Loading|Checking) /)).toHaveCount(0); // check the page, not its loading text
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' }); // no colour transition mid-check

@@ -83,6 +83,20 @@ it('W2: the list gives summaries, and one project adds its body as HTML and its 
   expect(bodyHtml).toContain('<p>Too many offers.</p>');
 });
 
+it('G1: the work pages answer 404 until a project is published, and never show a draft', async () => {
+  await project('draft-one', { title: 'Draft one' });
+  for (const page of ['/work', '/work/draft-one', '/work/nope']) {
+    const res = await visitor().get(page).expect(404);
+    expect(res.text).not.toContain('Draft one');
+  }
+  await project('live-one', { title: 'Live one', status: 'published' });
+  await visitor().get('/work').expect(200);
+  expect((await visitor().get('/work/live-one').expect(200)).text).toContain(
+    '<title>Live one | Manoj Madushanka</title>',
+  );
+  await visitor().get('/work/draft-one').expect(404);
+});
+
 it('D2: the admin adds, edits and deletes a project, and refuses a slug already used', async () => {
   const { id } = await project('first');
   await project('second');

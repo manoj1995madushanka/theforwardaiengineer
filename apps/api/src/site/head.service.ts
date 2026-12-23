@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { profile } from '@portfolio/shared';
+import { ProjectsService } from '../projects/projects.service.js';
 import { CategoriesService } from '../store/categories.service.js';
 import { ItemsService } from '../store/items.service.js';
 import type { PageMeta } from './head.js';
@@ -19,6 +20,7 @@ const notFound = (path: string): PageMeta => ({
 @Injectable()
 export class HeadService {
   constructor(
+    private readonly projects: ProjectsService,
     private readonly items: ItemsService,
     private readonly categories: CategoriesService,
   ) {}
@@ -29,6 +31,18 @@ export class HeadService {
     if (path === '/about') return { status: 200, path, title: title('About'), description: profile.summary };
     if (path === '/admin' || path.startsWith('/admin/'))
       return { status: 200, path, title: title('Admin'), description: 'Sign in', noindex: true };
+
+    if (path === '/work') {
+      if (!(await this.projects.published()).length) return notFound(path);
+      const description = 'Features I led at work, and things I built on my own.';
+      return { status: 200, path, title: title('Work'), description };
+    }
+    const project = /^\/work\/([^/]+)$/.exec(path);
+    if (project) {
+      const found = await this.projects.bySlug(project[1]).catch(() => null);
+      if (!found) return notFound(path);
+      return { status: 200, path, title: title(found.title), description: found.summary };
+    }
 
     if (path === '/store') {
       if (!(await this.categories.published()).length) return notFound(path);

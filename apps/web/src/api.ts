@@ -1,4 +1,12 @@
-import type { ApiError, CategoryView, ItemView, Section, SiteView } from '@portfolio/shared';
+import type {
+  ApiError,
+  CategoryView,
+  ItemView,
+  ProjectSummary,
+  ProjectView,
+  Section,
+  SiteView,
+} from '@portfolio/shared';
 import { useQuery } from '@tanstack/react-query';
 
 /** A failed request. `messages` are the API's `"<field>: <reason>"` texts, or one general text. */
@@ -41,6 +49,13 @@ export const useSite = () =>
     queryFn: () => get<SiteView>('/api/site'),
     initialData: inHtml === undefined ? undefined : { sections: inHtml.split(' ').filter(Boolean) as Section[] },
   });
+
+/** Every published project, work before personal. */
+export const useProjects = () =>
+  useQuery({ queryKey: ['/api/projects'], queryFn: () => get<ProjectSummary[]>('/api/projects') });
+
+export const useProject = (slug: string) =>
+  useQuery({ queryKey: [`/api/projects/${slug}`], queryFn: () => get<ProjectView>(`/api/projects/${slug}`) });
 
 export const useCategories = () =>
   useQuery({ queryKey: ['/api/categories'], queryFn: () => get<CategoryView[]>('/api/categories') });
