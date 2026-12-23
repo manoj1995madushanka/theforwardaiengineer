@@ -2,10 +2,12 @@ import type {
   ApiError,
   CategoryView,
   ItemView,
+  PostSummary,
   ProjectSummary,
   ProjectView,
   Section,
   SiteView,
+  VideoView,
 } from '@portfolio/shared';
 import { useQuery } from '@tanstack/react-query';
 
@@ -65,3 +67,8 @@ export const useItems = () => useQuery({ queryKey: ['/api/items'], queryFn: () =
 
 export const useItem = (slug: string) =>
   useQuery({ queryKey: [`/api/items/${slug}`], queryFn: () => get<ItemView>(`/api/items/${slug}`) });
+
+/** Newest first. The API answers from T13 (posts) and T15 (videos); until then neither section has content. */
+export const usePosts = () => useQuery({ queryKey: ['/api/posts'], queryFn: () => get<PostSummary[]>('/api/posts') });
+
+export const useVideos = () => useQuery({ queryKey: ['/api/videos'], queryFn: () => get<VideoView[]>('/api/videos') });

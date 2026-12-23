@@ -71,7 +71,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
   - Build About from `profile`: experience as a vertical line, education, certifications, awards, skills, contact links. The CV buttons appear only when `profile.cv` is set.
   - Done when a browser test finds every employer and both degrees (A1). Manoj adds `apps/web/public/manoj-madushanka-cv.pdf`, with no phone number, and sets `"cv": "/manoj-madushanka-cv.pdf"`; he confirms the number is absent by opening the file (A2). `git grep -nE '\+94[ )-]*7[0-9]'` (any Sri Lankan mobile number) finds nothing.
 
-- [ ] **T12 Home page** (H1 to H3)
+- [x] **T12 Home page** (H1 to H3)
   - Read: [4-design.md](4-design.md), "Hero", "Career arrow" and "Store card".
   - Done when browser tests prove: the h1 is `profile.headline` (H1); the arrow lists the four employers and "Next: AI engineering" in order, oldest first above 820 px and newest first below (H2); at most four featured projects, three featured items, two posts and two videos, and an empty block is absent (H3).
 

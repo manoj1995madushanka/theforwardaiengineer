@@ -25,10 +25,13 @@ export const BuiltByMe = () => (
   <span className="rounded-[3px] bg-sign px-2 py-px font-semibold text-on-sign">Built by me</span>
 );
 
-/** A store card (specs/4-design.md, "Store card"). */
-export function ItemCard({ item }: { item: ItemView }) {
+/**
+ * A store card (specs/4-design.md, "Store card"). On Home its link goes to the item's page, never to the shop, so the
+ * store's disclosures always appear beside affiliate links. Home's store band is `wash`, so the card there is `paper`.
+ */
+export function ItemCard({ item, onHome = false }: { item: ItemView; onHome?: boolean }) {
   return (
-    <li className="flex flex-col overflow-hidden rounded-md bg-wash">
+    <li className={`flex flex-col overflow-hidden rounded-md ${onHome ? 'bg-paper' : 'bg-wash'}`}>
       {item.image && (
         <img
           src={item.image.url}
@@ -53,7 +56,13 @@ export function ItemCard({ item }: { item: ItemView }) {
         <p>{item.summary}</p>
         {item.snippet && <Snippet code={item.snippet} label={`the command for ${item.name}`} />}
         <div className="mt-auto flex items-center justify-between gap-3 pt-2 font-semibold">
-          <VisitLink item={item} />
+          {onHome ? (
+            <Link to={itemPath(item)}>
+              Details<span className="sr-only"> about {item.name}</span>
+            </Link>
+          ) : (
+            <VisitLink item={item} />
+          )}
           <PriceOrAffiliate item={item} />
         </div>
       </div>
