@@ -4,11 +4,16 @@ import { CategoriesService } from './categories.service.js';
 import { Category } from './category.entity.js';
 import { Item } from './item.entity.js';
 import { ItemsService } from './items.service.js';
-import { AdminCategoriesController, AdminItemsController, ItemsController } from './store.controller.js';
+import {
+  AdminCategoriesController,
+  AdminItemsController,
+  CategoriesController,
+  ItemsController,
+} from './store.controller.js';
 @Module({
   imports: [TypeOrmModule.forFeature([Item, Category])],
-  controllers: [ItemsController, AdminItemsController, AdminCategoriesController],
+  controllers: [CategoriesController, ItemsController, AdminItemsController, AdminCategoriesController],
   providers: [ItemsService, CategoriesService],
-  exports: [ItemsService],
+  exports: [ItemsService, CategoriesService],
 })
 export class StoreModule {}

@@ -4,6 +4,14 @@ import { AdminGuard } from '../auth/admin.guard.js';
 import { CategoriesService } from './categories.service.js';
 import { ItemsService } from './items.service.js';
 
+@Controller('api/categories')
+export class CategoriesController {
+  constructor(private readonly categories: CategoriesService) {}
+  @Get() list() {
+    return this.categories.published();
+  }
+}
+
 @Controller('api/items')
 export class ItemsController {
   constructor(private readonly items: ItemsService) {}

@@ -41,7 +41,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
 
 ## Phase 1: Store
 
-- [ ] **T06 Store API** (S1, S6, S7, D3, D8)
+- [x] **T06 Store API** (S1, S6, S7, D3, D8)
   - Read: [3-data-and-api.md](3-data-and-api.md), "Endpoints" and "Rules the database and services keep".
   - Add `GET /api/categories`. Add `/store` and `/store/:category` to `HeadService`, both 404 when empty.
   - Done when the API tests prove: empty categories are not listed (S1); `isAmazon` is true for `amzn.to` links and false for `aws.amazon.com` (S6); a price on an Amazon link is refused (S7); an item needs only name, summary, category and link (D3); deleting a category that has items returns 409 with the count (D8); drafts appear in no public endpoint and don't turn on a section.

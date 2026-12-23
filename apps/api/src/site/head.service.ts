@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { profile } from '@portfolio/shared';
+import { CategoriesService } from '../store/categories.service.js';
 import { ItemsService } from '../store/items.service.js';
 import type { PageMeta } from './head.js';
 
@@ -17,7 +18,10 @@ const notFound = (path: string): PageMeta => ({
 /** Head tags for each route. The full table is in specs/3-data-and-api.md, "Head tags". */
 @Injectable()
 export class HeadService {
-  constructor(private readonly items: ItemsService) {}
+  constructor(
+    private readonly items: ItemsService,
+    private readonly categories: CategoriesService,
+  ) {}
 
   async forPath(path: string): Promise<PageMeta> {
     if (path === '/')
@@ -25,6 +29,22 @@ export class HeadService {
     if (path === '/about') return { status: 200, path, title: title('About'), description: profile.summary };
     if (path === '/admin' || path.startsWith('/admin/'))
       return { status: 200, path, title: title('Admin'), description: 'Sign in', noindex: true };
+
+    if (path === '/store') {
+      if (!(await this.categories.published()).length) return notFound(path);
+      return {
+        status: 200,
+        path,
+        title: title('Store'),
+        description: 'Gadgets, MCP servers, AI skills and SaaS tools I use and recommend, plus a few I built.',
+      };
+    }
+    const category = /^\/store\/([^/]+)$/.exec(path);
+    if (category) {
+      const found = (await this.categories.published()).find((c) => c.slug === category[1]);
+      if (!found) return notFound(path);
+      return { status: 200, path, title: title(found.name), description: found.description };
+    }
 
     const item = /^\/store\/([^/]+)\/([^/]+)$/.exec(path);
     if (item) {
