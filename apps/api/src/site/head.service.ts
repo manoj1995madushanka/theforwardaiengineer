@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { profile } from '@portfolio/shared';
+import { PostsService } from '../posts/posts.service.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { CategoriesService } from '../store/categories.service.js';
 import { ItemsService } from '../store/items.service.js';
 import type { PageMeta } from './head.js';
+import { BLOG_DESCRIPTION } from './rss.js';
 
 /** "<page> | Manoj Madushanka". Home uses the name and role instead. */
 const title = (page: string) => `${page} | ${profile.name}`;
@@ -23,6 +25,7 @@ export class HeadService {
     private readonly projects: ProjectsService,
     private readonly items: ItemsService,
     private readonly categories: CategoriesService,
+    private readonly posts: PostsService,
   ) {}
 
   async forPath(path: string): Promise<PageMeta> {
@@ -67,6 +70,17 @@ export class HeadService {
       const canonical = `/store/${found.category.slug}/${found.slug}`;
       if (canonical !== path) return { ...notFound(path), redirect: canonical }; // the item moved to another category
       return { status: 200, path, title: title(found.name), description: found.summary };
+    }
+
+    if (path === '/blog') {
+      if (!(await this.posts.published()).length) return notFound(path);
+      return { status: 200, path, title: title('Blog'), description: BLOG_DESCRIPTION };
+    }
+    const post = /^\/blog\/([^/]+)$/.exec(path);
+    if (post) {
+      const found = await this.posts.bySlug(post[1]).catch(() => null);
+      if (!found) return notFound(path);
+      return { status: 200, path, title: title(found.title), description: found.summary };
     }
     return notFound(path);
   }

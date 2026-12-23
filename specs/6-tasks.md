@@ -81,7 +81,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
   - Add `PostsModule`: the publish-date rule, `readingMinutes`, and posts that link elsewhere. Add the post form, with Markdown body, external link, tags and date.
   - Done when API tests prove: a post can't have both a body and a link, and needs one of them to publish (B2); publishing sets the date; `GET /api/posts/:slug` is 404 for a linked post. A browser test previews a code block, highlighted exactly as it will be published (D7).
 
-- [ ] **T14 Blog pages and RSS** (B1 to B4)
+- [x] **T14 Blog pages and RSS** (B1 to B4)
   - Add `rss.xml` to `SiteController` above the catch-all, and the RSS link to `index.html`.
   - Done when browser tests prove: newest first, with reading time and tags (B1); a linked post opens the other site and names it (B2); code blocks have Copy buttons (B3). `curl -s localhost:3000/rss.xml | xmllint --noout -` passes, and the feed holds at most 20 posts (B4).
 

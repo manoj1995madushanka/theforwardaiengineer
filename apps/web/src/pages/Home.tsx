@@ -3,8 +3,9 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useItems, usePosts, useProjects, useSite, useVideos } from '../api.js';
 import { CareerArrow } from '../components/CareerArrow.js';
-import { host, ItemCard } from '../components/ItemCard.js';
+import { ItemCard } from '../components/ItemCard.js';
 import { H1, Page } from '../components/Page.js';
+import { PostLink, readingNote } from '../components/PostLink.js';
 import { ProjectList } from '../components/ProjectList.js';
 import { Failed, Loading } from '../components/States.js';
 
@@ -108,8 +109,6 @@ function FromTheStore() {
   );
 }
 
-const feedLink = 'text-ink no-underline hover:underline';
-
 /** One entry in the Blog or Videos list. `title` is its link. */
 const FeedItem = ({ title, note }: { title: ReactNode; note: string | null }) => (
   <li className="border-t border-line py-3.5">
@@ -118,7 +117,6 @@ const FeedItem = ({ title, note }: { title: ReactNode; note: string | null }) =>
   </li>
 );
 
-/** B2: a post written elsewhere opens that site and shows its name. */
 function LatestPosts() {
   const posts = usePosts();
   return (
@@ -128,30 +126,9 @@ function LatestPosts() {
       </h2>
       {waiting(posts, 'the blog') ?? (
         <ul aria-labelledby="latest-posts">
-          {posts.data?.slice(0, 2).map((post) =>
-            post.externalUrl ? (
-              <FeedItem
-                key={post.slug}
-                title={
-                  <a href={post.externalUrl} target="_blank" rel="noopener" className={feedLink}>
-                    {post.title}
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>
-                }
-                note={`On ${host(post.externalUrl)}`}
-              />
-            ) : (
-              <FeedItem
-                key={post.slug}
-                title={
-                  <Link to={`/blog/${post.slug}`} className={feedLink}>
-                    {post.title}
-                  </Link>
-                }
-                note={post.readingMinutes ? `${post.readingMinutes} min read` : null}
-              />
-            ),
-          )}
+          {posts.data?.slice(0, 2).map((post) => (
+            <FeedItem key={post.slug} title={<PostLink post={post} />} note={readingNote(post)} />
+          ))}
         </ul>
       )}
     </section>
@@ -172,7 +149,7 @@ function LatestVideos() {
             <FeedItem
               key={video.youtubeId}
               title={
-                <Link to="/videos" className={feedLink}>
+                <Link to="/videos" className="text-ink no-underline hover:underline">
                   {video.title}
                 </Link>
               }

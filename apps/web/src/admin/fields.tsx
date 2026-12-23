@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { request, RequestError } from '../api.js';
+import { Prose } from '../components/Prose.js';
 
 export type Values = Record<string, unknown>;
 
@@ -307,7 +308,7 @@ export function MarkdownField({
       {mode === 'preview' && (
         <div className="mt-1.5 min-h-24 rounded border border-line p-3" aria-live="polite">
           {preview.html !== undefined ? (
-            <div className="prose" dangerouslySetInnerHTML={{ __html: preview.html }} />
+            <Prose html={preview.html} />
           ) : (
             <p className="text-muted">{preview.error ?? 'Loading the preview'}</p>
           )}

@@ -5,7 +5,10 @@ import { IsNull, Repository } from 'typeorm';
 import { CrudService } from '../db/crud.service.js';
 import { withPublishDate } from '../db/publish-date.js';
 import { readingMinutes, renderMarkdown } from '../markdown.js';
+import type { FeedEntry } from '../site/rss.js';
 import { Post } from './post.entity.js';
+
+const NEWEST_FIRST = { publishedAt: 'DESC', createdAt: 'DESC' } as const;
 
 const toSummary = (p: Post): PostSummary => ({
   slug: p.slug,
@@ -37,9 +40,20 @@ export class PostsService extends CrudService<Post, PostInput> {
     const rows = await this.repo.find({
       where: { status: 'published' },
       relations: { image: true },
-      order: { publishedAt: 'DESC', createdAt: 'DESC' },
+      order: NEWEST_FIRST,
     });
     return rows.map(toSummary);
+  }
+  /** B4: the newest posts, for the feed. A post written elsewhere links there. */
+  async feed(origin: string): Promise<FeedEntry[]> {
+    const rows = await this.repo.find({ where: { status: 'published' }, order: NEWEST_FIRST, take: 20 });
+    return rows.map(({ id, slug, title, summary, externalUrl, publishedAt }) => ({
+      id,
+      title,
+      summary,
+      url: externalUrl ?? `${origin}/blog/${slug}`,
+      publishedAt: publishedAt!,
+    }));
   }
   /** B2: a post written elsewhere has no page here, so it is not found. */
   async bySlug(slug: string) {

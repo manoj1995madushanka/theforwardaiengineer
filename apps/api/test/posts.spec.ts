@@ -139,3 +139,59 @@ it('D2: the admin adds, edits and deletes a post, and refuses a slug already use
   await agent.delete(`/api/admin/posts/${first.id}`).expect(204);
   await agent.get(`/api/admin/posts/${first.id}`).expect(404);
 });
+
+it('G2, G3: the blog pages have their title and description, and answer 404 until a post is published', async () => {
+  const draft = await post({ title: 'First <post>', body: 'Text' });
+  for (const page of ['/blog', '/blog/first', '/blog/nope']) {
+    const res = await visitor().get(page).expect(404);
+    expect(res.text).not.toContain('First');
+  }
+  await update(draft, { status: 'published' });
+  await post({ slug: 'linked', status: 'published', externalUrl: elsewhere });
+  const list = (await visitor().get('/blog').expect(200)).text;
+  expect(list).toContain('<title>Blog | Manoj Madushanka</title>');
+  expect(list).toContain('content="Posts about building software and moving into AI."');
+  const one = (await visitor().get('/blog/first').expect(200)).text;
+  expect(one).toContain('<title>First &#60;post&#62; | Manoj Madushanka</title>');
+  expect(one).toContain('<meta name="description" content="About it">');
+  await visitor().get('/blog/linked').expect(404);
+});
+
+it('B4: the feed holds the 20 newest published posts, escaped, each with its link, date and id', async () => {
+  const feed = async () => {
+    const res = await visitor()
+      .get('/rss.xml')
+      .expect(200)
+      .expect('Content-Type', 'application/rss+xml; charset=utf-8');
+    return { text: res.text, items: res.text.match(/<item>[\s\S]*?<\/item>/g) ?? [] };
+  };
+  expect((await feed()).items).toEqual([]);
+  for (let n = 1; n <= 20; n++)
+    await post({
+      slug: `post-${n}`,
+      title: `Post ${n}`,
+      status: 'published',
+      body: 'Text',
+      publishedAt: new Date(Date.UTC(2026, 0, n)).toISOString(),
+    });
+  const linked = await post({
+    slug: 'linked',
+    title: 'Q&A: <b>"tips"</b>\u0008',
+    status: 'published',
+    externalUrl: `${elsewhere}?a=1&b=2`,
+    publishedAt: '2026-02-01T09:30:00Z',
+  });
+  await post({ slug: 'hidden', title: 'Hidden', body: 'Text' });
+
+  const { text, items } = await feed();
+  expect(items).toHaveLength(20);
+  const titles = items.map((item) => /<title>(.*)<\/title>/.exec(item)?.[1]);
+  expect(titles.slice(0, 2)).toEqual(['Q&#38;A: &#60;b&#62;&#34;tips&#34;&#60;/b&#62;', 'Post 20']);
+  expect(titles.at(-1)).toBe('Post 2'); // Post 1 is the 21st
+  expect(text).not.toContain('Hidden');
+  expect(items[0]).toContain(`<link>${elsewhere}?a=1&#38;b=2</link>`);
+  expect(items[0]).toContain(`<guid isPermaLink="false">${linked.id}</guid>`);
+  expect(items[0]).toContain('<pubDate>Sun, 01 Feb 2026 09:30:00 GMT</pubDate>');
+  expect(items[0]).toContain('<description>About it</description>');
+  expect(items[1]).toContain('<link>http://localhost:3000/blog/post-20</link>');
+});

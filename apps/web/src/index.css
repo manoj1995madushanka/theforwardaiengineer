@@ -227,7 +227,7 @@
   }
 }
 
-/* Server-rendered Markdown (whyHtml, bodyHtml). The admin preview uses it now; the Prose component (T14) builds on it. */
+/* Server-rendered Markdown (whyHtml, bodyHtml). See the Prose component. */
 @layer components {
   .prose > * + * {
     margin-top: 1em;
@@ -246,10 +246,22 @@
   .prose li + li {
     margin-top: 0.4em;
   }
-  .prose pre {
-    overflow-x: auto;
+  /* A code block: the code scrolls sideways inside the box, and the Copy button stays beside it. */
+  .prose .code {
+    display: flex;
+    align-items: flex-start;
+    border: 1px solid var(--color-line);
     border-radius: 4px;
+    background: light-dark(#ffffff, #0d1117); /* the themes' own backgrounds */
+  }
+  .prose pre {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
     padding: 12px 14px;
+  }
+  .prose pre code {
+    font-size: 15px;
   }
   /* Shiki writes both themes as variables (defaultColor: false), so the code follows the page's theme. */
   .prose .shiki,

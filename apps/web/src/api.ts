@@ -3,6 +3,7 @@ import type {
   CategoryView,
   ItemView,
   PostSummary,
+  PostView,
   ProjectSummary,
   ProjectView,
   Section,
@@ -70,5 +71,8 @@ export const useItem = (slug: string) =>
 
 /** Newest first. The videos API comes in T15; until then that section has no content. */
 export const usePosts = () => useQuery({ queryKey: ['/api/posts'], queryFn: () => get<PostSummary[]>('/api/posts') });
+
+export const usePost = (slug: string) =>
+  useQuery({ queryKey: [`/api/posts/${slug}`], queryFn: () => get<PostView>(`/api/posts/${slug}`) });
 
 export const useVideos = () => useQuery({ queryKey: ['/api/videos'], queryFn: () => get<VideoView[]>('/api/videos') });

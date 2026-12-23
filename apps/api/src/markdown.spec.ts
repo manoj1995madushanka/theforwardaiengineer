@@ -9,3 +9,8 @@ it('escapes raw HTML, drops javascript: links, highlights code', () => {
   expect(h).toContain('--shiki-dark');
   expect(h.match(/<pre/g)?.length).toBe(2);
 });
+it('B3: puts every code block, fenced or indented, in its own box', () => {
+  const h = renderMarkdown('```ts\nconst a = 1\n```\n\nText with `code`\n\n    indented <b>');
+  expect(h.match(/<div class="code"><pre class="shiki/g)?.length).toBe(2);
+  expect(h).toContain('indented &#x3C;b>');
+});

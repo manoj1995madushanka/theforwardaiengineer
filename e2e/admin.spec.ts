@@ -265,9 +265,12 @@ test.describe('posts', () => {
     const [shown, published] = await preview.evaluate((el, html) => {
       const copy = document.createElement('div');
       copy.innerHTML = html;
-      return [el.innerHTML, copy.innerHTML];
+      const shown = el.cloneNode(true) as HTMLElement;
+      shown.querySelectorAll('.code > :not(pre)').forEach((button) => button.remove()); // the page adds these (B3)
+      return [shown.innerHTML, copy.innerHTML];
     }, bodyHtml as string);
     expect(shown).toBe(published);
+    await expect(preview.getByRole('button', { name: 'Copy' })).toBeVisible();
     await remove(page);
   });
 

@@ -1,11 +1,13 @@
-import { Controller, Get, NotFoundException, Req, Res } from '@nestjs/common';
+import { Controller, Get, Header, NotFoundException, Req, Res } from '@nestjs/common';
 import type { SiteView } from '@portfolio/shared';
 import type { Request, Response } from 'express';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { env } from '../env.js';
+import { PostsService } from '../posts/posts.service.js';
 import { renderHead } from './head.js';
 import { HeadService } from './head.service.js';
+import { renderRss } from './rss.js';
 import { SiteService } from './site.service.js';
 
 export const WEB_DIST = join(import.meta.dirname, '../../../web/dist');
@@ -21,6 +23,7 @@ export class SiteController {
   constructor(
     private readonly site: SiteService,
     private readonly heads: HeadService,
+    private readonly posts: PostsService,
   ) {}
 
   @Get('api/health')
@@ -33,7 +36,15 @@ export class SiteController {
     return { sections: await this.site.sections() };
   }
 
-  // rss.xml (T14), sitemap.xml and robots.txt (T17) go here, above the catch-all.
+  /** B4. Like the pages, always checked with the server, so a new post shows at once. */
+  @Get('rss.xml')
+  @Header('Content-Type', 'application/rss+xml; charset=utf-8')
+  @Header('Cache-Control', 'no-cache')
+  async rss() {
+    return renderRss(await this.posts.feed(env.SITE_URL), env.SITE_URL);
+  }
+
+  // sitemap.xml and robots.txt (T17) go here, above the catch-all.
 
   /** Every other GET: the React app, with this page's head tags already written in. */
   @Get('{*path}')

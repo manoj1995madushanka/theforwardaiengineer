@@ -11,9 +11,11 @@ import { RouterProvider } from 'react-router/dom';
 import { RequestError } from './api.js';
 import { Layout } from './components/Layout.js';
 import { About } from './pages/About.js';
+import { Blog } from './pages/Blog.js';
 import { Home } from './pages/Home.js';
 import { Loading } from './components/States.js';
 import { NotFound } from './pages/NotFound.js';
+import { Post } from './pages/Post.js';
 import { Project } from './pages/Project.js';
 import { Store } from './pages/Store.js';
 import { StoreItem } from './pages/StoreItem.js';
@@ -43,6 +45,8 @@ const router = createBrowserRouter([
       { path: '/store', Component: Store },
       { path: '/store/:category', Component: Store },
       { path: '/store/:category/:slug', Component: StoreItem },
+      { path: '/blog', Component: Blog },
+      { path: '/blog/:slug', Component: Post },
       {
         path: '/admin/*',
         element: (
