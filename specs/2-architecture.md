@@ -213,7 +213,7 @@ To change the database: edit the entity, then run `npm run db:generate -w @portf
 | Command | What it runs | Time on the reference code |
 | --- | --- | --- |
 | `npm run check` | Lint and format check, build, typecheck, contract tests, API tests | About 30 seconds |
-| `npm run e2e` | Playwright at 360 px and desktop width, with axe accessibility checks. `e2e/admin.spec.ts` runs last, at desktop width, as its own project: it publishes content, which the other tests expect not to exist | About 25 seconds |
+| `npm run e2e` | Playwright at 360 px and desktop width, with axe accessibility checks. `e2e/admin.spec.ts` and then `e2e/store.spec.ts` run last, at desktop width, each as its own project: they publish content, which the other tests expect not to exist. The store tests check 360 px themselves | About 25 seconds |
 
 - API tests use a real PostgreSQL database, `portfolio_test`, recreated on every run. [fresh-database.ts](reference/apps/api/test/fresh-database.ts) refuses any name that doesn't end in `_test` or `_e2e`, so a test can never wipe real data.
 - Name each test after the requirement it proves, for example `it('S7: refuses a price on an Amazon link')`.
@@ -255,7 +255,7 @@ Each of these was hit or checked while testing the reference code.
 23. Heroku PostgreSQL needs TLS without certificate checks: `DATABASE_SSL=true` gives `{ rejectUnauthorized: false }`.
 24. Without `/favicon.svg`, browsers log a 404 on every page, and the browser tests fail on console errors.
 25. The migrations test prints pg's warning "Calling client.query() when the client is already executing a query is deprecated". It comes from TypeORM's schema comparison, not from this code. Stay on pg 8 until TypeORM supports pg 9.
-26. Sign-in allows 5 attempts a minute per IP address, and that includes the browser tests. `e2e/admin.spec.ts` signs in once through the form and gives every test that session cookie.
+26. Sign-in allows 5 attempts a minute per IP address, and that includes the browser tests. `e2e/admin.spec.ts` signs in once through the form and gives every test that session cookie; `e2e/store.spec.ts` signs in once through the API to create its items.
 27. The unsaved-changes question comes from `useBlocker`, through an effect, a moment after the click. A browser test must wait for it with `page.waitForEvent('dialog')`. A `page.once('dialog')` listener races the next step.
 
 ## When to change this design

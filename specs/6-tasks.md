@@ -51,7 +51,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
   - Add `MarkdownModule` with `POST /api/admin/markdown`. Build `EntityForm` and the admin layout with lists and forms for items and categories: publish and unpublish from the list, delete with confirmation, sign out.
   - Done when a browser test: signs in; adds an item with only the four required fields (D3); sees "Already used" beside the slug for a duplicate (D4); uploads a photo with a description and sees it previewed (D5); publishes the item and then sees the Store tab (G1); is told the count when deleting a category that has items (D8); is asked before leaving a form with unsaved changes (D4). Check by hand that `/admin` sends `noindex` (D1).
 
-- [ ] **T08 Store pages** (S1 to S7, G2, G3)
+- [x] **T08 Store pages** (S1 to S7, G2, G3)
   - Read: [1-product.md](1-product.md), "Store"; [4-design.md](4-design.md), "Category filter", "Store card", "Code badge" and "Snippet".
   - Build `/store`, `/store/:category` and `/store/:category/:slug`. External links open in a new tab with `rel="noopener"`; affiliate links use `rel="sponsored noopener"`.
   - Done when browser tests, with items created through the API first, prove: grouping and order (S1); each filter is a link with its own URL (S2); the item page shows only its filled parts (S3); "Built by me" (S4); Copy copies the exact text and then reads "Copied" (S5); the affiliate label, `rel` and the commission note, plus Amazon's sentence exactly when an Amazon affiliate item is published (S6); an item in the wrong category redirects (301); `curl` of an item page shows its title in the first HTML (G2).

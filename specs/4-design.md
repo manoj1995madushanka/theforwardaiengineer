@@ -63,7 +63,7 @@ Headings use `text-wrap: balance`. Paragraphs are at most 68 characters wide.
 - **Category filter (Store)**: a row of links styled as buttons, "All" first, each with its code badge. The current one has a dark border and `aria-current`.
 - **Store card**: an optional photo (16:9, Manoj's own), a meta row with the "Built by me" badge, the name (h3, linking to the item's page), the summary, the snippet if there is one, and a bottom row with "Visit <host>" and either the price label or "affiliate". "Visit" opens in a new tab. On Home, the card's link goes to the item's page instead ("Details"), so the store's disclosures always appear beside affiliate links.
 - **Code badge**: the category code in Barlow Semi Condensed 700, white on the category colour, 30 px tall.
-- **Snippet**: a dark code box with a yellow Copy button. After copying, the button reads "Copied" for 2 seconds, and a polite live region announces it.
+- **Snippet**: a dark code box with a yellow Copy button. After copying, the button reads "Copied" for 2 seconds, and a polite live region announces it. Long commands wrap instead of scrolling, so they read on a phone and need no keyboard-scrollable area.
 - **Prose**: the server's Markdown HTML in a 720 px column. Code blocks look like snippets, and Shiki's colours follow the theme through its CSS variables (`--shiki-light`, `--shiki-dark`).
 - **Video card**: a 16:9 thumbnail with a yellow play sign. Pressing play swaps the thumbnail for the player, in place.
 - **MCP band (Home)**: always dark. Heading, one sentence, the connect command as a snippet.

@@ -1,4 +1,4 @@
-import type { ApiError, Section, SiteView } from '@portfolio/shared';
+import type { ApiError, CategoryView, ItemView, Section, SiteView } from '@portfolio/shared';
 import { useQuery } from '@tanstack/react-query';
 
 /** A failed request. `messages` are the API's `"<field>: <reason>"` texts, or one general text. */
@@ -41,3 +41,12 @@ export const useSite = () =>
     queryFn: () => get<SiteView>('/api/site'),
     initialData: inHtml === undefined ? undefined : { sections: inHtml.split(' ').filter(Boolean) as Section[] },
   });
+
+export const useCategories = () =>
+  useQuery({ queryKey: ['/api/categories'], queryFn: () => get<CategoryView[]>('/api/categories') });
+
+/** Every published item, in store order. Category pages filter this list. */
+export const useItems = () => useQuery({ queryKey: ['/api/items'], queryFn: () => get<ItemView[]>('/api/items') });
+
+export const useItem = (slug: string) =>
+  useQuery({ queryKey: [`/api/items/${slug}`], queryFn: () => get<ItemView>(`/api/items/${slug}`) });
