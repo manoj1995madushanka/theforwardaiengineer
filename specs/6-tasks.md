@@ -29,7 +29,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
   - Generate the first migration, `Init`, for all six tables, and register it in `src/db/migrations/index.ts`.
   - Done when: `npm run build -w @portfolio/shared && npm run build -w @portfolio/api && npm run db:migrate && npm run db:seed` prints `Categories: 4 Projects: 6`; `npm test -w @portfolio/api` passes 10 tests, including "migrations match the entities" and MCP for both protocol generations. The web app isn't built yet: outside production, the API serves a bare page in its place.
 
-- [ ] **T04 Web foundation** (G1, G4, G5, G7)
+- [x] **T04 Web foundation** (G1, G4, G5, G7)
   - Read: [4-design.md](4-design.md); [2-architecture.md](2-architecture.md), "Web app"; [design/mockup.html](design/mockup.html).
   - Copy `reference/apps/web/` and `reference/e2e/`. Write `src/index.css` with the tokens and fonts from 4-design.md.
   - Build the layout: header with the section tabs from `useSite()`, the theme button and the footer. Add the `Page` component, a 404 page, and simple Home and About pages from `profile`. Add `/admin` as a lazy route with the sign-in form, which calls `GET /api/auth/me` first.

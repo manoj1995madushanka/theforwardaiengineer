@@ -1,0 +1,62 @@
+import '@fontsource/barlow-semi-condensed/latin-700.css';
+import '@fontsource/barlow/latin-400.css';
+import '@fontsource/barlow/latin-600.css';
+import '@fontsource/overpass-mono/latin-400.css';
+import './index.css';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { lazy, StrictMode, Suspense } from 'react';
+import { createRoot } from 'react-dom/client';
+import { createBrowserRouter } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
+import { RequestError } from './api.js';
+import { Layout } from './components/Layout.js';
+import { About } from './pages/About.js';
+import { Home } from './pages/Home.js';
+import { Loading } from './components/States.js';
+import { NotFound } from './pages/NotFound.js';
+
+const Admin = lazy(() => import('./admin/Admin.js')); // its own chunk, so public pages never load it
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      // A 4xx won't change on a second try; a network or server error might, once.
+      retry: (failures, error) =>
+        !(error instanceof RequestError && error.status >= 400 && error.status < 500) && failures < 1,
+    },
+  },
+});
+
+const router = createBrowserRouter([
+  {
+    Component: Layout,
+    children: [
+      { path: '/', Component: Home },
+      { path: '/about', Component: About },
+      {
+        path: '/admin/*',
+        element: (
+          <Suspense
+            fallback={
+              <main className="band">
+                <Loading>Loading the admin</Loading>
+              </main>
+            }
+          >
+            <Admin />
+          </Suspense>
+        ),
+      },
+      { path: '*', Component: NotFound },
+    ],
+  },
+]);
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  </StrictMode>,
+);

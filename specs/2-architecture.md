@@ -166,18 +166,22 @@ Copy the store module ([reference/apps/api/src/store](reference/apps/api/src/sto
     });
   ```
 
-- **Pages**: every page renders inside `<Page title>`, which sets `document.title` and, after a client-side navigation, moves focus to the `h1` so screen readers announce the new page.
+- **Pages**: every page renders inside `<Page title>`, which sets `document.title` in the server's format, `"<title> | Manoj Madushanka"` (Home omits `title` and gets `"Manoj Madushanka | Senior full-stack engineer"`), and after a client-side navigation moves focus to the page's `<H1>` so screen readers announce the new page. The page places `<H1>` itself, because Home's sits inside the yellow hero and About's inside a column.
 
   ```tsx
-  export function Page({ title, children }: { title: string; children: React.ReactNode }) {
+  const HeadingRef = createContext<RefObject<HTMLHeadingElement | null> | null>(null);
+  export function Page({ title, children }: { title?: string; children: ReactNode }) {
     const h1 = useRef<HTMLHeadingElement>(null);
     const firstLoad = useLocation().key === 'default';
     useEffect(() => {
-      document.title = title;
+      document.title = title ? `${title} | ${profile.name}` : `${profile.name} | ${profile.role}`;
       if (!firstLoad) h1.current?.focus({ preventScroll: true });
     }, [title, firstLoad]);
-    return (<main><h1 ref={h1} tabIndex={-1}>{title}</h1>{children}</main>);
+    return (<main><HeadingRef.Provider value={h1}>{children}</HeadingRef.Provider></main>);
   }
+  export const H1 = ({ children }: { children: ReactNode }) => (
+    <h1 ref={useContext(HeadingRef)} tabIndex={-1}>{children}</h1>
+  );
   ```
 
 - **Bundle**: public pages import only types from `@portfolio/shared`, plus `profile`. Importing a schema adds Zod to every page (measured: 113 KB to 138 KB gzipped).
