@@ -1,0 +1,39 @@
+import { Injectable } from '@nestjs/common';
+import { profile } from '@portfolio/shared';
+import { ItemsService } from '../store/items.service.js';
+import type { PageMeta } from './head.js';
+
+/** "<page> | Manoj Madushanka". Home uses the name and role instead. */
+const title = (page: string) => `${page} | ${profile.name}`;
+
+const notFound = (path: string): PageMeta => ({
+  status: 404,
+  path,
+  title: title('Page not found'),
+  description: 'This page does not exist.',
+  noindex: true,
+});
+
+/** Head tags for each route. The full table is in specs/3-data-and-api.md, "Head tags". */
+@Injectable()
+export class HeadService {
+  constructor(private readonly items: ItemsService) {}
+
+  async forPath(path: string): Promise<PageMeta> {
+    if (path === '/')
+      return { status: 200, path, title: `${profile.name} | ${profile.role}`, description: profile.headline };
+    if (path === '/about') return { status: 200, path, title: title('About'), description: profile.summary };
+    if (path === '/admin' || path.startsWith('/admin/'))
+      return { status: 200, path, title: title('Admin'), description: 'Sign in', noindex: true };
+
+    const item = /^\/store\/([^/]+)\/([^/]+)$/.exec(path);
+    if (item) {
+      const found = await this.items.bySlug(item[2]).catch(() => null);
+      if (!found) return notFound(path);
+      const canonical = `/store/${found.category.slug}/${found.slug}`;
+      if (canonical !== path) return { ...notFound(path), redirect: canonical }; // the item moved to another category
+      return { status: 200, path, title: title(found.name), description: found.summary };
+    }
+    return notFound(path);
+  }
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "slug": "gadgets",
+    "name": "Gadgets",
+    "code": "G",
+    "colour": "blue",
+    "description": "Hardware worth having on a developer's desk.",
+    "sortOrder": 10
+  },
+  {
+    "slug": "ai-mcp",
+    "name": "AI MCP",
+    "code": "MCP",
+    "colour": "purple",
+    "description": "MCP servers that give an AI assistant new tools.",
+    "sortOrder": 20
+  },
+  {
+    "slug": "ai-skills",
+    "name": "AI Skills",
+    "code": "SK",
+    "colour": "green",
+    "description": "Reusable instructions that teach an AI agent a task.",
+    "sortOrder": 30
+  },
+  {
+    "slug": "saas",
+    "name": "SaaS",
+    "code": "S",
+    "colour": "red",
+    "description": "Hosted services for building and running software.",
+    "sortOrder": 40
+  }
+]

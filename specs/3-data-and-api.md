@@ -4,7 +4,7 @@ How content is stored and served. Field rules (required fields, lengths, formats
 
 ## Tables
 
-Every table has `id uuid` (default `gen_random_uuid()`), `created_at` and `updated_at` (`timestamptz`). Column names are snake_case versions of the contract's field names. Text columns are `text`, because the contract enforces lengths. Entity files are in [reference/apps/api/src](reference/apps/api/src).
+Every table has `id uuid` (default `gen_random_uuid()`), `created_at` and `updated_at` (`timestamptz`), except `media`, which has no `updated_at` because an image never changes after upload. Column names are snake_case versions of the contract's field names. Text columns are `text`, because the contract enforces lengths. Entity files are in [reference/apps/api/src](reference/apps/api/src).
 
 | Table | Columns | Keys and indexes |
 | --- | --- | --- |

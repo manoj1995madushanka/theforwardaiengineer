@@ -1,0 +1,76 @@
+[
+  {
+    "slug": "react-19-inside-angular-6",
+    "title": "React 19 inside an Angular 6 hospital app",
+    "summary": "Rebuilt the patient discharge workflow, from proof of concept to full implementation, with a new NestJS backend-for-frontend over Spring Boot APIs.",
+    "kind": "work",
+    "org": "Cloud Solutions International",
+    "stack": ["React 19", "Angular 6", "NestJS", "Spring Boot"],
+    "body": "## The problem\n\nThe patient discharge workflow had legacy state management issues, inside a large Angular 6 application that had to stay.\n\n## What I did\n\n- Put a new React 19 front end inside the existing Angular 6 app.\n- Designed and built a NestJS backend-for-frontend for the discharge portal.\n- Built the Spring Boot REST APIs behind it.\n\n## Result\n\nThe project went from proof of concept to full implementation.",
+    "isFeatured": true,
+    "sortOrder": 10,
+    "status": "published"
+  },
+  {
+    "slug": "faster-data-migration",
+    "title": "A data migration tool made 60% faster",
+    "summary": "Reworked thread pooling and ETL steps in a critical tool for the CAKE point-of-sale platform, trusted by over 4,000 restaurants.",
+    "kind": "work",
+    "org": "Mad Mobile",
+    "stack": ["Java", "ETL"],
+    "body": "## The problem\n\nCAKE is a US point-of-sale platform trusted by over 4,000 restaurants. One of its critical tools migrates data, and its speed mattered.\n\n## What I did\n\nImproved the thread pooling and the extract, transform and load steps.\n\n## Result\n\nThe tool performs 60% better.",
+    "isFeatured": true,
+    "sortOrder": 20,
+    "status": "published"
+  },
+  {
+    "slug": "email-campaigns",
+    "title": "Email campaigns, from database design to launch",
+    "summary": "Two new microservices and a React front end with an image cropper, working directly with SendGrid's API team.",
+    "kind": "work",
+    "org": "Mad Mobile",
+    "stack": ["React", "NoSQL", "SendGrid"],
+    "body": "## The goal\n\nEmail marketing campaigns inside the CAKE platform.\n\n## What I did\n\n- Built the proof of concept and designed the NoSQL database.\n- Built two new microservices.\n- Built the React front end, including an image cropper.\n- Worked directly with SendGrid's API team to solve integration problems.\n\n## Result\n\nThe feature launched.",
+    "isFeatured": true,
+    "sortOrder": 30,
+    "status": "published"
+  },
+  {
+    "slug": "outward-referral",
+    "title": "One hospital referral, any branch",
+    "summary": "Led Outward Referral end to end, so patients can use medical services at any branch in a hospital group.",
+    "kind": "work",
+    "org": "Cloud Solutions International",
+    "stack": [],
+    "body": "## The goal\n\nLet patients use medical services at any branch in a hospital group.\n\n## What I did\n\nLed the feature from start to finish.",
+    "isFeatured": false,
+    "sortOrder": 40,
+    "status": "published"
+  },
+  {
+    "slug": "offer-tracker",
+    "title": "Offer Tracker: which card saves the most?",
+    "summary": "A React Native app that ranks Sri Lankan credit-card offers for a given bill, and uses AI to read bank promotions into structured data.",
+    "kind": "personal",
+    "org": null,
+    "stack": ["React Native", "Expo", "TypeScript", "Zustand"],
+    "body": "## The problem\n\nSri Lankan banks run many card promotions, each with its own limits, dates and valid days. It is hard to see which card saves the most on one bill.\n\n## What I built\n\n- A savings calculator that ranks offers for a bill amount and checks minimum spend, expiry and valid days.\n- A side-by-side comparison of two to four cards.\n- A reader that turns pasted promotion text into structured offers with OpenAI, Claude or Gemini, and validates the answer before saving it.\n- A refresh from configured bank sources that respects robots.txt and rate limits. If one bank fails, its earlier offers stay.\n\n## Result\n\nOne codebase that runs on Android, iOS and the web.",
+    "repoUrl": "https://github.com/manoj1995madushanka/offer-tracker",
+    "isFeatured": true,
+    "sortOrder": 10,
+    "status": "published"
+  },
+  {
+    "slug": "shuttler",
+    "title": "Shuttler: live van routes",
+    "summary": "Plans a pickup route, tracks the van live and alerts the next passenger when it is under 500 m away.",
+    "kind": "personal",
+    "org": null,
+    "stack": ["Next.js", "Socket.IO"],
+    "body": "## What I built\n\n- Passengers mark their pickup point on their own page.\n- The driver's page asks for the best route and shares the van's position every five seconds.\n- The server measures the distance to each stop. When the van is under 500 m away, the next passenger's phone vibrates.",
+    "repoUrl": "https://github.com/manoj1995madushanka/shuttler",
+    "isFeatured": false,
+    "sortOrder": 20,
+    "status": "published"
+  }
+]

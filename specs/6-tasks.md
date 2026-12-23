@@ -23,7 +23,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
   - Update every link to `contract.ts` in `specs/` and `AGENTS.md` to the new path.
   - Done when: `npm run build -w @portfolio/shared && npm test -w @portfolio/shared` passes 7 tests; `grep -rn "](contract\.ts)" specs AGENTS.md` finds nothing.
 
-- [ ] **T03 API foundation**
+- [x] **T03 API foundation**
   - Read: [2-architecture.md](2-architecture.md), "Server", "Settings", "Testing" and "Traps"; [3-data-and-api.md](3-data-and-api.md), "Tables" and "Errors".
   - Copy `reference/apps/api/` into `apps/api/`, and `specs/content/categories.json` and `projects.json` into `apps/api/src/db/seed/`. Create `apps/api/.env` from `.env.example`.
   - Generate the first migration, `Init`, for all six tables, and register it in `src/db/migrations/index.ts`.
