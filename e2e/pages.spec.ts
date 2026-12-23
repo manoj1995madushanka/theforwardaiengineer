@@ -1,6 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
 import { type ConsoleMessage, expect, test } from '@playwright/test';
-import { E2E_PASSWORD } from '../playwright.config.js';
 
 // Checks every page must pass (G3, G4). Add each new route to this list.
 for (const [path, status] of [
@@ -36,11 +35,4 @@ test('the title and focus follow client-side navigation', async ({ page }) => {
   await expect(page).toHaveTitle(/^About/);
   await expect(page.locator('title')).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
-});
-
-test('the admin signs in', async ({ page }) => {
-  await page.goto('/admin');
-  await page.getByLabel('Password').fill(E2E_PASSWORD);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.locator('output')).toHaveText('Signed in');
 });

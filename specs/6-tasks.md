@@ -46,7 +46,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
   - Add `GET /api/categories`. Add `/store` and `/store/:category` to `HeadService`, both 404 when empty.
   - Done when the API tests prove: empty categories are not listed (S1); `isAmazon` is true for `amzn.to` links and false for `aws.amazon.com` (S6); a price on an Amazon link is refused (S7); an item needs only name, summary, category and link (D3); deleting a category that has items returns 409 with the count (D8); drafts appear in no public endpoint and don't turn on a section.
 
-- [ ] **T07 Admin: shell, Markdown preview, store forms** (D1 to D5, D8)
+- [x] **T07 Admin: shell, Markdown preview, store forms** (D1 to D5, D8)
   - Read: [2-architecture.md](2-architecture.md), "Admin forms"; [4-design.md](4-design.md), "Admin".
   - Add `MarkdownModule` with `POST /api/admin/markdown`. Build `EntityForm` and the admin layout with lists and forms for items and categories: publish and unpublish from the list, delete with confirmation, sign out.
   - Done when a browser test: signs in; adds an item with only the four required fields (D3); sees "Already used" beside the slug for a duplicate (D4); uploads a photo with a description and sees it previewed (D5); publishes the item and then sees the Store tab (G1); is told the count when deleting a category that has items (D8); is asked before leaving a form with unsaved changes (D4). Check by hand that `/admin` sends `noindex` (D1).

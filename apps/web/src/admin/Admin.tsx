@@ -1,13 +1,15 @@
 import { loginInput } from '@portfolio/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type FormEvent } from 'react';
+import { Navigate, Route, Routes } from 'react-router';
 import { request, RequestError } from '../api.js';
 import { H1, Page } from '../components/Page.js';
 import { Failed, Loading } from '../components/States.js';
+import { CategoriesAdmin, ItemsAdmin } from './store.js';
 
 const ME = ['/api/auth/me'];
 
-/** Loaded only under /admin. Asks GET /api/auth/me first: 401 shows the sign-in form. The lists come in T07. */
+/** Loaded only under /admin. Asks GET /api/auth/me first: 401 shows the sign-in form. */
 export default function Admin() {
   const me = useQuery({
     queryKey: ME,
@@ -22,6 +24,7 @@ export default function Admin() {
     staleTime: 0,
   });
 
+  if (me.data) return <AdminShell />;
   return (
     <Page title="Admin">
       <section className="band">
@@ -40,8 +43,6 @@ export default function Admin() {
                 <Failed retry={() => void me.refetch()}>Couldn't check whether you're signed in.</Failed>
               </div>
             </>
-          ) : me.data ? (
-            <SignedIn />
           ) : (
             <SignIn />
           )}
@@ -51,29 +52,14 @@ export default function Admin() {
   );
 }
 
-function SignedIn() {
-  const client = useQueryClient();
-  const signOut = useMutation({
-    mutationFn: () => request<void>('POST', '/api/auth/logout'),
-    onSuccess: () => client.setQueryData(ME, false),
-  });
+/** Signed in: one list and form per kind of content. Projects (T09), posts (T13) and videos (T15) join here. */
+function AdminShell() {
   return (
-    <>
-      <H1>Admin</H1>
-      <p className="mt-4">
-        <output>Signed in</output>
-      </p>
-      <p className="mt-6">
-        <button type="button" className="btn" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
-          Sign out
-        </button>
-      </p>
-      {signOut.isError && (
-        <p role="alert" className="mt-3 text-error">
-          Couldn't sign out. Try again.
-        </p>
-      )}
-    </>
+    <Routes>
+      <Route path="items/*" element={<ItemsAdmin />} />
+      <Route path="categories/*" element={<CategoriesAdmin />} />
+      <Route path="*" element={<Navigate to="/admin/items" replace />} />
+    </Routes>
   );
 }
 

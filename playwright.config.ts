@@ -9,8 +9,19 @@ export default defineConfig({
   testDir: 'e2e',
   use: { baseURL: 'http://localhost:3100', channel: process.env.PW_CHANNEL }, // PW_CHANNEL=chrome uses your installed Chrome
   projects: [
-    { name: 'phone', use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 740 } } },
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'phone',
+      testIgnore: /admin\.spec/,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 740 } },
+    },
+    { name: 'desktop', testIgnore: /admin\.spec/, use: { ...devices['Desktop Chrome'] } },
+    // Admin tests publish content, so they run after the others, which expect only the seed. --no-deps runs them alone.
+    {
+      name: 'admin',
+      testMatch: /admin\.spec/,
+      dependencies: ['phone', 'desktop'],
+      use: { ...devices['Desktop Chrome'] },
+    },
   ],
   webServer: {
     command: `node apps/api/test/fresh-database.ts ${DATABASE_URL} && npm run db:migrate && npm run db:seed && npm start`,

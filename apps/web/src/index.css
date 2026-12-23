@@ -129,3 +129,25 @@
     color: var(--color-sign);
   }
 }
+
+/* Server-rendered Markdown (whyHtml, bodyHtml). The admin preview uses it now; the Prose component (T14) builds on it. */
+@layer components {
+  .prose > * + * {
+    margin-top: 1em;
+  }
+  .prose pre {
+    overflow-x: auto;
+    border-radius: 4px;
+    padding: 12px 14px;
+  }
+  /* Shiki writes both themes as variables (defaultColor: false), so the code follows the page's theme. */
+  .prose .shiki,
+  .prose .shiki span {
+    color: light-dark(var(--shiki-light), var(--shiki-dark));
+    background-color: light-dark(var(--shiki-light-bg), var(--shiki-dark-bg));
+  }
+  .prose img {
+    max-width: 100%;
+    height: auto;
+  }
+}

@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
 import { dbOptions } from './db/data-source.js';
+import { MarkdownModule } from './markdown.controller.js';
 import { McpToolsModule } from './mcp/mcp-tools.module.js';
 import { MediaModule } from './media/media.module.js';
 import { SiteModule } from './site/site.module.js';
@@ -17,6 +18,7 @@ import { StoreModule } from './store/store.module.js';
     AuthModule,
     MediaModule,
     StoreModule,
+    MarkdownModule,
     // ProjectsModule (T09), PostsModule (T13) and VideosModule (T15) go here.
     McpModule.forRoot({ name: 'theforwardaiengineer', version: '1.0.0', include: [McpToolsModule] }),
     McpToolsModule, // T20 adds the other tools
