@@ -50,7 +50,7 @@ export function About() {
               <h2>Get in touch</h2>
               <p className="mt-2.5">
                 <a href={`mailto:${profile.email}`}>Email</a>, <a href={profile.links.linkedin}>LinkedIn</a>,{' '}
-                <a href={profile.links.github}>GitHub</a>
+                <a href={profile.links.github}>GitHub</a>, <a href={profile.links.youtube}>YouTube</a>
               </p>
               {profile.cv && (
                 <p className="mt-4">

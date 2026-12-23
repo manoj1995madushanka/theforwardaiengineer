@@ -57,6 +57,7 @@ export function Layout() {
           <a href={`mailto:${profile.email}`}>Email</a>
           <a href={profile.links.linkedin}>LinkedIn</a>
           <a href={profile.links.github}>GitHub</a>
+          <a href={profile.links.youtube}>YouTube</a>
           {sections.includes('blog') && <a href="/rss.xml">RSS</a>}
           <p className="max-w-none basis-full text-[15px] text-muted">
             Built with NestJS, React and PostgreSQL from a written spec.

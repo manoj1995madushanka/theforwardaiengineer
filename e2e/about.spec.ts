@@ -45,6 +45,11 @@ test('A1: About shows both degrees, certifications, awards, skills and contact l
   await expect(main.getByRole('link', { name: 'Email' })).toHaveAttribute('href', /^mailto:.+@/);
   await expect(main.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', profile.links.linkedin);
   await expect(main.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', profile.links.github);
+  for (const place of [main, page.getByRole('contentinfo')])
+    await expect(place.getByRole('link', { name: 'YouTube' })).toHaveAttribute(
+      'href',
+      'https://www.youtube.com/@ItsManojBro',
+    );
 });
 
 test('A2: "Download CV" appears only when profile.cv is set, and then serves a PDF', async ({ page, request }) => {

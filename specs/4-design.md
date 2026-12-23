@@ -70,7 +70,7 @@ Headings use `text-wrap: balance`. Paragraphs are at most 68 characters wide.
 - **Post page**: "All posts" link, h1, the same small line, the photo if there is one, and the text in the Prose column.
 - **Video card**: a 16:9 thumbnail with a yellow play sign. Pressing play swaps the thumbnail for the player, in place.
 - **MCP band (Home)**: always dark. Heading, one sentence, the connect command as a snippet.
-- **Footer**: Email, LinkedIn, GitHub, RSS (when there are posts), and "Built with NestJS, React and PostgreSQL from a written spec."
+- **Footer**: Email, LinkedIn, GitHub, YouTube, RSS (when there are posts), and "Built with NestJS, React and PostgreSQL from a written spec."
 - **Admin**: the list on the left and the form on the right, above 820 px. Labels sit above fields, errors sit under them in `error` colour, and the actions are "Save" and "Delete". The list shows each entry's status.
 - **States**: loading says what is loading ("Loading the store"). Empty lists explain what will appear. An error says "Couldn't load the store." with a "Try again" button.
 

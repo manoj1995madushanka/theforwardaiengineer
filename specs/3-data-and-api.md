@@ -96,7 +96,7 @@ Every error has the `ApiError` shape. Messages that belong to a field start with
 
 | Route | Title | Description | Status and extras |
 | --- | --- | --- | --- |
-| `/` | Manoj Madushanka \| Senior full-stack engineer | `profile.headline` | JSON-LD `Person`: name, jobTitle, url, sameAs (LinkedIn, GitHub), Colombo, LK |
+| `/` | Manoj Madushanka \| Senior full-stack engineer | `profile.headline` | JSON-LD `Person`: name, jobTitle, url, sameAs (LinkedIn, GitHub, YouTube), Colombo, LK |
 | `/work` | Work | "Features I led at work, and things I built on my own." | 404 if no project is published |
 | `/work/:slug` | Project title | Project summary | 404 if missing |
 | `/store` | Store | "Gadgets, MCP servers, AI skills and SaaS tools I use and recommend, plus a few I built." | 404 if no item is published |
