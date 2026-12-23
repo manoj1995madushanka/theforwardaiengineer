@@ -19,6 +19,7 @@ const md = new MarkdownIt({
       lang: highlighter.getLoadedLanguages().includes(lang) ? lang : 'text',
       themes: { light: 'github-light-default', dark: 'github-dark-default' },
       defaultColor: false, // colours come from CSS variables, so the code follows the theme
+      tokenizeTimeLimit: 0, // no limit: past 500 ms Shiki leaves a line plain, and the cache would keep it that way
     }),
 });
 

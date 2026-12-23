@@ -14,3 +14,13 @@ it('B3: puts every code block, fenced or indented, in its own box', () => {
   expect(h.match(/<div class="code"><pre class="shiki/g)?.length).toBe(2);
   expect(h).toContain('indented &#x3C;b>');
 });
+
+it('B3: code is highlighted however slow the server is', () => {
+  const colours = (html: string) => new Set(html.match(/--shiki-light:#\w+/g)).size;
+  // Every look at the clock is a second later than the last. Shiki stops colouring a line after half a second.
+  let now = 0;
+  const clock = vi.spyOn(Date, 'now').mockImplementation(() => (now += 1000));
+  const html = renderMarkdown("```typescript\nexport const port: number = 3000; // when it's slow\n```");
+  clock.mockRestore();
+  expect(colours(html)).toBeGreaterThanOrEqual(4);
+});
