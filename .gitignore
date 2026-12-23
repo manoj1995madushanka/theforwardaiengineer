@@ -6,4 +6,5 @@ playwright-report/
 # The original CV includes a phone number. Only the public copy in apps/web/public is committed.
 /*.pdf
 .DS_Store
+.idea/
 *.tsbuildinfo
