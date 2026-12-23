@@ -35,7 +35,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
   - Build the layout: header with the section tabs from `useSite()`, the theme button and the footer. Add the `Page` component, a 404 page, and simple Home and About pages from `profile`. Add `/admin` as a lazy route with the sign-in form, which calls `GET /api/auth/me` first.
   - Done when: `npm run check` and `npm run e2e` pass; the build output shows the main JS file under 150 KB gzipped; with nothing published, the header shows only About and Work (Work because the seed published the projects).
 
-- [ ] **T05 CI and first deploy**
+- [x] **T05 CI and first deploy**
   - Read: [5-deployment.md](5-deployment.md), sections 0 and 1. Manoj does section 0. The Heroku commands need his go-ahead.
   - Done when: the CI run on GitHub is green; `<herokuapp address>/api/health` returns `{"ok":true}`; its home page's first HTML contains `<title>Manoj Madushanka | Senior full-stack engineer</title>`; `heroku ps` shows the web dyno as Basic; `heroku pg:backups:schedules` lists 02:00 Asia/Colombo.
 

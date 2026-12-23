@@ -28,7 +28,7 @@ Heroku's post of 2026-02-06 says customers who pay by card see "no changes to pr
 Run these in the repository after `npm install && npm run build`, which `admin:hash` needs.
 
 ```sh
-APP=forward-ai-engineer            # any free name; it appears in the herokuapp.com address
+APP=forward-ai-engineer            # any free name. Heroku adds a random suffix to the address: forward-ai-engineer-afee87d457a1.herokuapp.com
 heroku create $APP --region eu     # Europe: closer to Colombo than the US region. The region can't be changed later
 heroku addons:create heroku-postgresql:essential-0 --app $APP
 heroku config:set DATABASE_SSL=true SESSION_SECRET="$(openssl rand -base64 48)" --app $APP
@@ -47,10 +47,12 @@ After the first release:
 
 ```sh
 heroku ps:type web=basic --app $APP      # always on; run it even if it already says Basic
-heroku run npm run db:seed --app $APP    # categories and projects, once
+heroku run npm run db:seed --app $APP    # categories and projects, once. Safe to repeat: it fills only empty tables
 heroku pg:backups:schedule DATABASE_URL --at '02:00 Asia/Colombo' --app $APP
 curl -s "$(heroku info --app $APP --shell | sed -n 's/^web_url=//p')api/health"   # {"ok":true}
 ```
+
+If `heroku run` fails with `getaddrinfo ENOTFOUND ...rendezvous.runtime.heroku.com` (it did on 2026-12-23), use `heroku run:detached npm run db:seed --app $APP` and read the result with `heroku logs --app $APP --dyno run`.
 
 Heroku's documentation describes "Wait for CI" in terms of commit statuses, and GitHub Actions reports its results as checks. On the first push to `main`, check the dashboard's Activity tab: the build should start only after GitHub shows CI passed. If it starts earlier, turn automatic deploys off and press "Deploy Branch" by hand after CI passes.
 
