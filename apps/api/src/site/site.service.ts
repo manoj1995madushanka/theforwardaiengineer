@@ -25,6 +25,9 @@ export class SiteService {
       this.db.query<SitemapPage[]>(`
         select '/work/' || slug as path, updated_at as "updatedAt" from projects where status = 'published'
         union all
+        select '/store/' || slug, null from categories c
+          where exists(select 1 from items where category_id = c.id and status = 'published')
+        union all
         select '/store/' || c.slug || '/' || i.slug, i.updated_at
           from items i join categories c on c.id = i.category_id where i.status = 'published'
         union all

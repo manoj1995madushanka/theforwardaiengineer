@@ -1,6 +1,6 @@
 export interface SitemapPage {
   path: string;
-  updatedAt?: Date; // only pages that show one entry have it
+  updatedAt?: Date | null; // only pages that show one entry have it
 }
 
 /** G2: specs/3-data-and-api.md, "Feeds and crawlers". Nothing to escape: paths are made of slugs, which are a-z, 0-9 and "-". */

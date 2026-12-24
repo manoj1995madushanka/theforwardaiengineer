@@ -193,7 +193,7 @@ describe('G2: sitemap and robots', () => {
     ]);
   });
 
-  it('G2: the sitemap lists each section with content and each published page, and every one answers 200', async () => {
+  it('G2: the sitemap lists each section and store category with content and each published page, and every one answers 200', async () => {
     const { project, item, post } = await publishOneOfEach();
     const pages = await sitemap();
     expect(pages).toEqual([
@@ -204,6 +204,7 @@ describe('G2: sitemap and robots', () => {
       [`${ORIGIN}/blog`, undefined],
       [`${ORIGIN}/videos`, undefined],
       [`${ORIGIN}/blog/agents`, post.updatedAt],
+      [`${ORIGIN}/store/gadgets`, undefined], // and not /store/empty, which holds only a draft
       [`${ORIGIN}/store/gadgets/usb-hub`, item.updatedAt],
       [`${ORIGIN}/work/tracker`, project.updatedAt],
     ]);

@@ -112,7 +112,7 @@ Every error has the `ApiError` shape. Messages that belong to a field start with
 ## Feeds and crawlers
 
 - **`/rss.xml`**: RSS 2.0 with the 20 newest published posts. A post written elsewhere links to its `externalUrl`. Each item has a title, link, summary as description, a `pubDate`, and the post's id as a `guid` that isn't a link. `index.html` links to it with `<link rel="alternate" type="application/rss+xml">`.
-- **`/sitemap.xml`**: Home, About, each section page that has content, and every published project, item and post page. `lastmod` is `updated_at`; Home, About and the section pages have no such date, so they leave it out. A post written elsewhere has no page here, so it isn't listed.
+- **`/sitemap.xml`**: Home, About, each section page and store category page that has content, and every published project, item and post page. `lastmod` is `updated_at`, on entry pages only: Home and About have no such date, and a list page changes whenever its entries do. A post written elsewhere has no page here, so it isn't listed.
 - **`/robots.txt`**: allows everything and names the sitemap. It doesn't mention `/admin`: a page blocked there can't show crawlers its `noindex`.
 
 ## MCP tools
