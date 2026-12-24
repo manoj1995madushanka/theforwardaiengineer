@@ -2,6 +2,7 @@ import { profile } from '@portfolio/shared';
 import request from 'supertest';
 import { PostsService } from '../src/posts/posts.service.js';
 import { ProjectsService } from '../src/projects/projects.service.js';
+import { SiteService } from '../src/site/site.service.js';
 import { ItemsService } from '../src/store/items.service.js';
 import { createApp } from './create-app.js';
 
@@ -124,6 +125,8 @@ describe('G2: the head-tag table in specs/3-data-and-api.md', () => {
 // A search engine drops a page that answers 404, but comes back to one that answers 500.
 it('G3: a page answers 500, not 404, when the database fails', async () => {
   const failure = new Error('Connection terminated');
+  // The page doesn't wait for this query once another has failed. Left running, it can deadlock with the next truncate.
+  const sections = vi.spyOn(ctx.app.get(SiteService), 'sections').mockResolvedValue([]);
   const failing = [
     vi.spyOn(ctx.app.get(ProjectsService), 'bySlug'),
     vi.spyOn(ctx.app.get(ItemsService), 'bySlug'),
@@ -134,7 +137,7 @@ it('G3: a page answers 500, not 404, when the database fails', async () => {
     for (const path of ['/work/tracker', '/store/gadgets/usb-hub', '/blog/agents'])
       expect((await visitor().get(path)).status, path).toBe(500);
   } finally {
-    for (const query of failing) query.mockRestore();
+    for (const query of [sections, ...failing]) query.mockRestore();
   }
 });
 
