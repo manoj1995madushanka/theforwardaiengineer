@@ -57,7 +57,7 @@ Headings use `text-wrap: balance`. Paragraphs are at most 68 characters wide.
 
 ## Components
 
-- **Header**: yellow bar. On the left, the arrow sign and the name, linking Home. Then a tab for each section with content (requirement G1), then About. The current tab is a dark pill with `aria-current="page"`. On the right, the theme button, labelled with the theme it switches to ("Dark" or "Light").
+- **Header**: yellow bar. On the left, the arrow sign and the name, linking Home. Then a tab for each section with content (requirement G1), then About. The current tab is a dark pill with `aria-current="page"`. On the right, the theme button, labelled with the theme it switches to ("Dark" or "Light"). The name and the button always share one row, also while a wider fallback font is showing (G6).
 - **Hero (Home)**: a yellow panel with the h1, the intro, and two buttons, "See my work" (filled) and "Download CV" (outlined).
 - **Career arrow**: an ordered list drawn as an arrow. Above 820 px it runs left to right, oldest first, with the head on the right at "Next: AI engineering". Below 820 px it is vertical, newest first, with the head on top. The shaft and head are CSS decoration. Each employer shows its name, years and tagline from `profile.experience`. The current job's stop is filled dark.
 - **Home blocks**: below the hero, in this order: "Selected work" (the project list), "From the store" on `wash` with `paper` cards and an "Open the store" button, then "Blog" and "Videos" side by side. A post shows its reading time, or "On <host>" when it is written elsewhere and opens there. A video shows its note and leads to `/videos`, where the player is.

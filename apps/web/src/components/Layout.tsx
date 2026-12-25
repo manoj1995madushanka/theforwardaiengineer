@@ -29,13 +29,16 @@ export function Layout() {
   return (
     <>
       <header className="flex flex-wrap items-center gap-x-6 gap-y-2 bg-sign px-gutter py-3.5 text-on-sign">
-        <Link
-          to="/"
-          className="mr-auto flex min-h-11 items-center gap-2.5 font-head text-[21px] font-bold text-inherit no-underline"
-        >
-          <ArrowSign className="size-[34px] flex-none" />
-          {profile.name}
-        </Link>
+        {/* The name takes the width that is left, so the row never wraps: a wide fallback font would push the page down. */}
+        <div className="min-w-0 flex-1">
+          <Link
+            to="/"
+            className="flex min-h-11 w-fit items-center gap-2.5 font-head text-[21px] font-bold whitespace-nowrap text-inherit no-underline"
+          >
+            <ArrowSign className="size-[34px] flex-none" />
+            {profile.name}
+          </Link>
+        </div>
         <nav
           aria-label="Main"
           className="order-3 -mx-3 flex basis-full gap-0.5 overflow-x-auto wide:order-none wide:mx-0 wide:basis-auto"

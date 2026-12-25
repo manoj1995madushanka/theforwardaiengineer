@@ -78,7 +78,19 @@ const post: PostSummary = {
 };
 
 for (const path of ['/store', '/blog'])
-  test(`G6: ${path}: the page doesn't jump when its content arrives, however little there is`, async ({ page }) => {
+  test(`G6: ${path}: the page doesn't jump when its content and fonts arrive, however little there is`, async ({
+    page,
+  }) => {
+    // Most phones lack the narrow font the design falls back to, so show a wide one until ours arrives, as they do.
+    await page.route('**/assets/*.css', async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replaceAll(/Arial Narrow|system-ui/g, 'Verdana');
+      await route.fulfill({ response, body });
+    });
+    await page.route('**/*.woff2', async (route) => {
+      await new Promise((done) => setTimeout(done, 200));
+      await route.fallback();
+    });
     await page.route('**/api/**', async (route) => {
       await new Promise((done) => setTimeout(done, 300)); // long enough for the loading text to be painted
       const api = new URL(route.request().url()).pathname;
