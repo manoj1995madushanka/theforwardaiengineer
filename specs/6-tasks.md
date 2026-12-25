@@ -100,7 +100,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
   - Complete `HeadService` for every row of the table. Add `sitemap.xml` and `robots.txt`. Make `/og.png`.
   - Done when an API test checks each row of the head-tag table (status, title, canonical link), the JSON-LD parses, and the sitemap lists only published pages. `og.png` is 1200×630.
 
-- [ ] **T18 Quality pass** (G3 to G7)
+- [x] **T18 Quality pass** (G3 to G7)
   - Done when:
     - Lighthouse in mobile mode reports performance 90 or more and LCP 2.5 s or less on Home, Store and a post (G6). Record the numbers in the commit message.
     - The browser tests' accessibility check covers every route (G4).

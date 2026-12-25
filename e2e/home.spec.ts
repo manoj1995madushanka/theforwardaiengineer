@@ -190,6 +190,23 @@ test('H3: a block is absent when nothing in it is featured, or its section is em
   await expect(page.getByRole('main').getByText(/^Loading/)).toHaveCount(0);
 });
 
+test('H3, G7: a block with nothing featured stays absent when a refresh fails', async ({ page }) => {
+  await page.clock.install();
+  await page.route('**/api/site', (route) => route.fulfill({ json: { sections: ['work', 'store', 'videos'] } }));
+  await openHome(page, { work: [project(1, false)], store: [item(1, { isFeatured: false })], videos: [video(1)] });
+  await expect(page.getByRole('main').getByRole('link', { name: 'Video 1' })).toBeVisible();
+  let failed = 0;
+  await page.route('**/api/{projects,items}', async (route) => {
+    await route.fulfill({ status: 500, json: { statusCode: 500, message: 'Internal server error' } });
+    failed++;
+  });
+  await page.clock.fastForward(61_000); // stale after a minute, and asked for when the visitor comes back
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
+  await expect.poll(() => failed).toBe(4); // two requests, each with its one retry
+  await page.clock.runFor(1000);
+  await expect(blocks(page)).toHaveText(['Videos']);
+});
+
 test('G7: while loading and after an error a Home block says so, and "Try again" recovers', async ({ page }) => {
   let fail = true;
   await page.route('**/api/projects', async (route) => {

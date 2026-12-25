@@ -53,21 +53,20 @@ export function Home() {
 interface Query<T> {
   data: T[] | undefined;
   isPending: boolean;
-  isError: boolean;
   refetch: () => unknown;
 }
 
-/** Loading or an error in place of a block's content, or null once there is data to show. */
+/** Loading or an error in place of a block's content, or null once there is data to show. A failed refresh keeps the data. */
 function waiting<T>(query: Query<T>, what: string) {
   if (query.isPending) return <Loading>Loading {what}</Loading>;
-  if (query.isError) return <Failed retry={() => void query.refetch()}>Couldn't load {what}.</Failed>;
+  if (!query.data) return <Failed retry={() => void query.refetch()}>Couldn't load {what}.</Failed>;
   return null;
 }
 
 function SelectedWork() {
   const projects = useProjects();
   const featured = projects.data?.filter((p) => p.isFeatured).slice(0, 4) ?? [];
-  if (projects.isSuccess && !featured.length) return null;
+  if (projects.data && !featured.length) return null;
   return (
     <section className="band">
       <div>
@@ -81,7 +80,7 @@ function SelectedWork() {
 function FromTheStore() {
   const items = useItems();
   const featured = items.data?.filter((i) => i.isFeatured).slice(0, 3) ?? [];
-  if (items.isSuccess && !featured.length) return null;
+  if (items.data && !featured.length) return null;
   return (
     <section className="band bg-wash">
       <div>

@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router';
 import { RequestError, usePost } from '../api.js';
 import { H1, Page } from '../components/Page.js';
+import { COLUMN, Photo } from '../components/Photo.js';
 import { PostMeta } from '../components/PostLink.js';
 import { Prose } from '../components/Prose.js';
 import { Failed, Loading } from '../components/States.js';
@@ -37,15 +38,7 @@ export function Post() {
             </p>
             <H1 className="mt-3">{post.title}</H1>
             <PostMeta post={post} className="mt-3" />
-            {post.image && (
-              <img
-                src={post.image.url}
-                alt={post.image.alt}
-                width={post.image.width}
-                height={post.image.height}
-                className="mt-8 h-auto w-full rounded-md"
-              />
-            )}
+            {post.image && <Photo image={post.image} sizes={COLUMN} className="mt-8 h-auto w-full rounded-md" />}
             <Prose html={post.bodyHtml} className="mt-8" />
           </article>
         )}

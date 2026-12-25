@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router';
 import { get, request, RequestError } from '../api.js';
 import { H1, Page } from '../components/Page.js';
 import { Empty, Failed, Loading } from '../components/States.js';
+import { BusyButton } from './BusyButton.js';
 import { EntityForm, type Schema } from './EntityForm.js';
 import type { Field, Values } from './fields.js';
 
@@ -44,9 +45,9 @@ export function SignOut() {
   });
   return (
     <>
-      <button type="button" className="btn" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
+      <BusyButton className="btn" onClick={() => signOut.mutate()} busy={signOut.isPending}>
         Sign out
-      </button>
+      </BusyButton>
       {signOut.isError && (
         <p role="alert" className="text-error">
           Couldn't sign out. Try again.
@@ -66,6 +67,7 @@ const SECTIONS = [
 
 /** The list on the left and the form on the right above 820 px (specs/4-design.md, "Admin"). */
 export function ContentAdmin({ kind }: { kind: Kind }) {
+  const [added, setAdded] = useState<string>(); // the id of the entry just added, until its form closes
   const sectionLink =
     'inline-flex min-h-11 items-center rounded px-3 font-semibold text-ink no-underline hover:bg-wash aria-[current=page]:bg-ink aria-[current=page]:text-paper';
   return (
@@ -102,8 +104,8 @@ export function ContentAdmin({ kind }: { kind: Kind }) {
                     </Empty>
                   }
                 />
-                <Route path="new" element={<NewEntry kind={kind} />} />
-                <Route path=":id" element={<EditEntry kind={kind} />} />
+                <Route path="new" element={<NewEntry kind={kind} onAdded={setAdded} />} />
+                <Route path=":id" element={<EditEntry kind={kind} added={added} onAdded={setAdded} />} />
               </Routes>
             </div>
           </div>
@@ -120,9 +122,10 @@ function EntryList({ kind }: { kind: Kind }) {
   const [error, setError] = useState<string>();
 
   const toggle = useMutation({
-    mutationFn: (entry: Stored) =>
+    // Changes only the status of what is stored now: the list may be older than the last edit.
+    mutationFn: async (entry: Stored) =>
       request<Stored>('PUT', api(kind, entry.id), {
-        ...toInput(entry),
+        ...toInput(await get<Stored>(api(kind, entry.id))),
         status: entry.status === 'published' ? 'draft' : 'published',
       }),
     onMutate: () => setError(undefined),
@@ -138,7 +141,7 @@ function EntryList({ kind }: { kind: Kind }) {
 
   const what = kind.title.toLowerCase();
   if (list.isPending) return <Loading>Loading the {what}</Loading>;
-  if (list.isError) return <Failed retry={() => void list.refetch()}>Couldn't load the {what}.</Failed>;
+  if (!list.data) return <Failed retry={() => void list.refetch()}>Couldn't load the {what}.</Failed>;
   if (!list.data.length) return <Empty>No {what} yet. Each one you add appears here.</Empty>;
   return (
     <>
@@ -147,6 +150,7 @@ function EntryList({ kind }: { kind: Kind }) {
           {error}
         </p>
       )}
+      {list.isError && <Failed retry={() => void list.refetch()}>Couldn't refresh the {what}.</Failed>}
       <ul aria-label={kind.title}>
         {list.data.map((entry) => (
           <li key={entry.id} className="flex flex-wrap items-center justify-between gap-x-3 border-t border-line py-2">
@@ -159,15 +163,14 @@ function EntryList({ kind }: { kind: Kind }) {
             {entry.status && (
               <span className="flex items-center gap-2 text-[15px] text-muted">
                 {entry.status === 'published' ? 'Published' : 'Draft'}
-                <button
-                  type="button"
+                <BusyButton
                   className="min-h-11 cursor-pointer rounded px-2 font-semibold text-link underline"
                   onClick={() => toggle.mutate(entry)}
-                  disabled={toggle.isPending}
+                  busy={toggle.isPending}
                 >
                   {entry.status === 'published' ? 'Unpublish' : 'Publish'}
                   <span className="sr-only"> {kind.label(entry)}</span>
-                </button>
+                </BusyButton>
               </span>
             )}
           </li>
@@ -177,7 +180,9 @@ function EntryList({ kind }: { kind: Kind }) {
   );
 }
 
-function NewEntry({ kind }: { kind: Kind }) {
+type OnAdded = (id: string | undefined) => void;
+
+function NewEntry({ kind, onAdded }: { kind: Kind; onAdded: OnAdded }) {
   const navigate = useNavigate();
   const client = useQueryClient();
   const refresh = useRefresh(kind);
@@ -194,19 +199,22 @@ function NewEntry({ kind }: { kind: Kind }) {
         const entry = stored as Stored;
         client.setQueryData([api(kind, entry.id)], entry);
         void refresh();
+        onAdded(entry.id);
         void navigate(`/admin/${kind.path}/${entry.id}`, { replace: true, state: { notice: 'Saved' } });
       }}
     />
   );
 }
 
-function EditEntry({ kind }: { kind: Kind }) {
+function EditEntry({ kind, added, onAdded }: { kind: Kind; added?: string; onAdded: OnAdded }) {
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const notice = (useLocation().state as { notice?: string } | null)?.notice;
   const client = useQueryClient();
   const refresh = useRefresh(kind);
   const entry = useQuery({ queryKey: [api(kind, id)], queryFn: () => get<Stored>(api(kind, id)), staleTime: 0 });
+
+  useEffect(() => () => onAdded(undefined), [id, onAdded]);
 
   if (entry.isPending) return <Loading>Loading the {kind.singular}</Loading>;
   if (entry.error instanceof RequestError && entry.error.status === 404)
@@ -221,6 +229,7 @@ function EditEntry({ kind }: { kind: Kind }) {
       initial={toInput(entry.data)}
       isNew={false}
       notice={notice}
+      focusSave={added === id}
       onSave={(values) => request<Stored>('PUT', api(kind, id), values)}
       onSaved={(stored) => {
         client.setQueryData([api(kind, id)], stored);

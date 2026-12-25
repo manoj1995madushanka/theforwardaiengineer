@@ -221,23 +221,29 @@ test('G3: an unknown item or category answers 404, with links to Home and Store'
   }
 });
 
-test('G4: store pages work at 360 px with no sideways scroll and no accessibility errors, in both themes', async ({
+test('G4: store pages fit a phone, no accessibility errors in either theme or width, no console errors', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   for (const path of ['/store', '/store/gadgets', '/store/ai-mcp/site-mcp', '/store/gadgets/hub-7-in-1']) {
     await page.goto(path);
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.getByText('Loading the')).toHaveCount(0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
-    for (const colorScheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-      const { violations } = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-      expect(violations.map((v) => `${path} ${colorScheme} ${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+    for (const width of [1280, 360]) {
+      await page.setViewportSize({ width, height: 740 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+        const { violations } = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(violations.map((v) => `${path} ${width} ${colorScheme} ${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+      }
     }
   }
+  expect(errors).toEqual([]);
 });
 
 test('G7: while loading and after an error the store says so, and "Try again" recovers', async ({ page }) => {

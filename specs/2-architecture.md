@@ -112,7 +112,7 @@ Copy the store module ([reference/apps/api/src/store](reference/apps/api/src/sto
 
 1. **A page.** `GET /store/gadgets/usb-hub` → (production) redirect to the canonical host and https → security headers → not a static file → `SiteController`'s catch-all → `HeadService` returns the status, title and description → `index.html` goes out with those tags and `<meta name="sections">` → React starts, takes the navigation from that tag, and fetches `/api/items/usb-hub`.
 2. **An admin save.** The form checks the same schema → `PUT /api/admin/items/:id` with the cookie → CSRF check → rate limit → `AdminGuard` → schema pipe → service → 200 with the stored record, or 400, 404 or 409 with `"<field>: <reason>"` messages that the form shows beside each field.
-3. **An image.** Multipart upload → 5 MB limit → sharp: apply orientation, strip metadata, at most 1600 px wide, WebP quality 80 → saved in `media` → `{ id, url, width, height, alt }`.
+3. **An image.** Multipart upload → 5 MB limit → sharp: apply orientation, strip metadata, at most 1600 px wide, WebP quality 80, plus a copy 800 px wide → saved in `media` → `{ id, url, width, height, alt }`.
 4. **An AI assistant.** `POST /mcp` → `McpModule` → a tool → the same public queries the pages use, so drafts never leak.
 
 ### Security
@@ -131,7 +131,7 @@ Copy the store module ([reference/apps/api/src/store](reference/apps/api/src/sto
 | What | How long |
 | --- | --- |
 | `/assets/*` (file names contain a hash) | One year, `immutable` |
-| `/media/:id` (an id never gets new bytes) | One year, `immutable` |
+| `/media/:id` and `/media/:id/small` (an id never gets new bytes) | One year, `immutable` |
 | HTML pages | `no-cache`: always checked, so new content shows at once |
 | API data in the browser | TanStack Query, `staleTime` 60 seconds. Admin lists and forms use 0, so they fetch the stored data again when opened. An open form takes in changes made elsewhere, except in fields already edited |
 | Rendered Markdown | A map in memory, cleared at 500 entries |

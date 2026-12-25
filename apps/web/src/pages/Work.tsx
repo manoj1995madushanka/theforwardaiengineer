@@ -15,7 +15,7 @@ export function Work() {
           <div className="mt-6.5">
             {projects.isPending ? (
               <Loading>Loading my work</Loading>
-            ) : projects.isError ? (
+            ) : !projects.data ? (
               <Failed retry={() => void projects.refetch()}>Couldn't load my work.</Failed>
             ) : !projects.data.length ? (
               <Empty>Nothing here yet. The projects I've worked on will appear here.</Empty>

@@ -5,6 +5,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { request, RequestError } from '../api.js';
 import { H1, Page } from '../components/Page.js';
 import { Failed, Loading } from '../components/States.js';
+import { BusyButton } from './BusyButton.js';
 import { PostsAdmin } from './posts.js';
 import { ProjectsAdmin } from './projects.js';
 import { CategoriesAdmin, ItemsAdmin } from './store.js';
@@ -119,9 +120,9 @@ function SignIn() {
             {error}
           </p>
         )}
-        <button type="submit" className="btn btn-fill mt-6" disabled={login.isPending}>
+        <BusyButton type="submit" className="btn btn-fill mt-6" busy={login.isPending}>
           Sign in
-        </button>
+        </BusyButton>
       </form>
     </>
   );

@@ -15,7 +15,7 @@ export function Blog() {
           <div className="mt-6.5">
             {posts.isPending ? (
               <Loading>Loading the blog</Loading>
-            ) : posts.isError ? (
+            ) : !posts.data ? (
               <Failed retry={() => void posts.refetch()}>Couldn't load the blog.</Failed>
             ) : !posts.data.length ? (
               <Empty>Nothing here yet. The posts I write will appear here.</Empty>

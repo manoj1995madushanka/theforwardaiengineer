@@ -51,6 +51,7 @@ Headings use `text-wrap: balance`. Paragraphs are at most 68 characters wide.
 - Content at most 1200 px wide, posts 720 px. Side margins `max(5vw, 16px)`.
 - One breakpoint: 820 px. Below it, every grid becomes one column and the navigation moves to its own scrolling row.
 - Corners: 4 px on controls, 6 px on cards.
+- `main` is at least one screen tall, so the footer never shows while a page loads and then jumps (G6).
 - Every control is at least 44 px tall.
 - Focus: a 3 px `link` outline, 3 px away from the element. On yellow, the outline is `on-sign`.
 
@@ -71,8 +72,8 @@ Headings use `text-wrap: balance`. Paragraphs are at most 68 characters wide.
 - **Video card**: a 16:9 thumbnail with a yellow play sign. Pressing play swaps the thumbnail for the player, in place.
 - **MCP band (Home)**: always dark. Heading, one sentence, the connect command as a snippet.
 - **Footer**: Email, LinkedIn, GitHub, YouTube, RSS (when there are posts), and "Built with NestJS, React and PostgreSQL from a written spec."
-- **Admin**: the list on the left and the form on the right, above 820 px. Labels sit above fields, errors sit under them in `error` colour, and the actions are "Save" and "Delete". The list shows each entry's status.
-- **States**: loading says what is loading ("Loading the store"). Empty lists explain what will appear. An error says "Couldn't load the store." with a "Try again" button.
+- **Admin**: the list on the left and the form on the right, above 820 px. Labels sit above fields, errors sit under them in `error` colour, and the actions are "Save" and "Delete". The list shows each entry's status. A button that is working ignores presses but keeps the focus, so the keyboard doesn't lose its place.
+- **States**: loading says what is loading ("Loading the store"). Empty lists explain what will appear. An error says "Couldn't load the store." with a "Try again" button. When a refresh fails, what is already shown stays; an admin list also says "Couldn't refresh the projects."
 
 ## Theme
 
@@ -114,6 +115,6 @@ Only colour changes, over 120 ms, and only when `prefers-reduced-motion: no-pref
 
 ## Images and icons
 
-- Photos are Manoj's own, never copied from shops. They are cropped to 16:9 with `object-fit: cover`, carry `width`, `height` and `alt` from `ImageView`, and load lazily below the fold.
+- Photos are Manoj's own, never copied from shops. They are cropped to 16:9 with `object-fit: cover`, carry `width`, `height` and `alt` from `ImageView`, and load lazily below the fold. The `Photo` component shows them all: its `srcset` offers the 800 px copy and the full image, so a phone doesn't download 1600 px (G6).
 - Icons are inline SVG. The brand mark is the arrow sign in the mockup's header, also used as `/favicon.svg`.
 - `/og.png` (1200×630): a yellow panel with the arrow sign, the name and the headline in Barlow Semi Condensed. It is a Playwright screenshot of [design/og.html](design/og.html), which holds the command. Make it again when the name or headline changes.

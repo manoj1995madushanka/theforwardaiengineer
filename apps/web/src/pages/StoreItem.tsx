@@ -3,6 +3,7 @@ import { RequestError, useItem } from '../api.js';
 import { CodeBadge } from '../components/CodeBadge.js';
 import { BuiltByMe, itemPath, PriceOrAffiliate, VisitLink } from '../components/ItemCard.js';
 import { H1, Page } from '../components/Page.js';
+import { COLUMN, Photo } from '../components/Photo.js';
 import { Prose } from '../components/Prose.js';
 import { Snippet } from '../components/Snippet.js';
 import { Failed, Loading } from '../components/States.js';
@@ -52,13 +53,7 @@ export function StoreItem() {
               <H1 className="mt-3">{item.name}</H1>
               <p className="mt-3 text-[19px]">{item.summary}</p>
               {item.image && (
-                <img
-                  src={item.image.url}
-                  alt={item.image.alt}
-                  width={item.image.width}
-                  height={item.image.height}
-                  className="mt-6 aspect-video w-full rounded-md object-cover"
-                />
+                <Photo image={item.image} sizes={COLUMN} className="mt-6 aspect-video w-full rounded-md object-cover" />
               )}
               <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <VisitLink item={item} className="btn btn-fill" />

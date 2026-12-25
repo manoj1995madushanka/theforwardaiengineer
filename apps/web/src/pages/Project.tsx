@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router';
 import { RequestError, useProject } from '../api.js';
 import { host } from '../components/ItemCard.js';
 import { H1, Page } from '../components/Page.js';
+import { COLUMN, Photo } from '../components/Photo.js';
 import { projectMeta } from '../components/ProjectList.js';
 import { Prose } from '../components/Prose.js';
 import { Failed, Loading } from '../components/States.js';
@@ -58,13 +59,7 @@ export function Project() {
                 </p>
               )}
               {project.image && (
-                <img
-                  src={project.image.url}
-                  alt={project.image.alt}
-                  width={project.image.width}
-                  height={project.image.height}
-                  className="mt-8 h-auto w-full rounded-md"
-                />
+                <Photo image={project.image} sizes={COLUMN} className="mt-8 h-auto w-full rounded-md" />
               )}
               {project.bodyHtml && <Prose html={project.bodyHtml} className="mt-10" />}
             </>

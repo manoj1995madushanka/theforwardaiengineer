@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useBlocker } from 'react-router';
 import { RequestError } from '../api.js';
+import { BusyButton } from './BusyButton.js';
 import {
   DateTimeInput,
   described,
@@ -45,6 +46,7 @@ export function EntityForm({
   initial,
   isNew,
   notice,
+  focusSave = false,
   onSave,
   onSaved,
   onDelete,
@@ -58,6 +60,8 @@ export function EntityForm({
   isNew: boolean;
   /** Shown in the status line when the form opens, such as "Saved" after creating. */
   notice?: string;
+  /** True when the form replaces the one the entry was just added with, so the keyboard stays on Save. */
+  focusSave?: boolean;
   onSave: (values: Values) => Promise<unknown>;
   onSaved: (stored: unknown) => void;
   onDelete?: () => Promise<unknown>;
@@ -65,6 +69,7 @@ export function EntityForm({
 }) {
   const formId = useId();
   const form = useRef<HTMLFormElement>(null);
+  const save = useRef<HTMLButtonElement>(null);
   const [values, setValues] = useState(initial);
   const [saved, setSaved] = useState(initial);
   const [seen, setSeen] = useState(initial);
@@ -107,6 +112,12 @@ export function EntityForm({
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, []);
+
+  useEffect(() => {
+    if (!focusSave) return;
+    const frame = requestAnimationFrame(() => save.current?.focus({ preventScroll: true })); // after Page's own focus
+    return () => cancelAnimationFrame(frame);
+  }, [focusSave]);
 
   // After a failed save, move focus to the first field with a problem.
   useEffect(() => {
@@ -361,13 +372,13 @@ export function EntityForm({
         ),
       )}
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <button type="submit" className="btn btn-fill" disabled={busy}>
+        <BusyButton ref={save} type="submit" className="btn btn-fill" busy={busy}>
           Save
-        </button>
+        </BusyButton>
         {onDelete && (
-          <button type="button" className="btn" onClick={() => void remove()} disabled={busy}>
+          <BusyButton className="btn" onClick={() => void remove()} busy={busy}>
             Delete
-          </button>
+          </BusyButton>
         )}
         <output className="text-muted">{status}</output>
       </div>

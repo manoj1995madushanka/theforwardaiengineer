@@ -13,7 +13,7 @@ Every table has `id uuid` (default `gen_random_uuid()`), `created_at` and `updat
 | `projects` | slug, title, summary, kind, org, stack `text[]`, body, repo_url, live_url, image_id, is_featured, sort_order, status | slug unique; image_id → media, `RESTRICT` |
 | `posts` | slug, title, summary, body, external_url, image_id, tags `text[]`, status, published_at | slug unique; published_at indexed; image_id → media, `RESTRICT` |
 | `videos` | youtube_id, title, note, tags `text[]`, status, published_at | youtube_id unique |
-| `media` | bytes `bytea`, width, height, alt | |
+| `media` | bytes `bytea`, small `bytea` or null, width, height, alt | |
 
 ### Rules the database and services keep
 
@@ -26,7 +26,7 @@ Every table has `id uuid` (default `gen_random_uuid()`), `created_at` and `updat
   - Admin lists: last edited first.
 - **Slugs** are unique within their table. A changed slug breaks old links: the admin form says so beside the field.
 - **Images** are used as a cover (`image_id`) or inside Markdown as `/media/<id>`. `RESTRICT` stops a used cover from being deleted. Nothing deletes images except the clean-up that runs on each upload: it removes images that nothing has used for a day ([media.controller.ts](reference/apps/api/src/media/media.controller.ts)).
-- **`media.bytes`** is never loaded with the other columns (`select: false`). Only `GET /media/:id` reads it.
+- **`media.bytes`** and **`media.small`** are never loaded with the other columns (`select: false`). Only the two `/media` routes read them. `small` is a copy 800 px wide, or null when the image isn't wider than that.
 
 ## Endpoints
 
@@ -47,6 +47,7 @@ Request bodies are the contract's `*Input` schemas. Responses are the contract's
 | `GET /api/posts/:slug` | `PostView` | 404 for drafts and for posts that link elsewhere |
 | `GET /api/videos` | `VideoView[]` | |
 | `GET /media/:id` | `image/webp` | Cached for a year |
+| `GET /media/:id/small` | `image/webp` | At most 800 px wide, for phones and store cards. The full image when there is no smaller copy. Cached for a year |
 | `GET /rss.xml`, `/sitemap.xml`, `/robots.txt` | XML or text | See below |
 | `POST /mcp` | MCP | Served by `McpModule`. See "MCP tools" |
 

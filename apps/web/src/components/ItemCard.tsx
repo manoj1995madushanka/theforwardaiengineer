@@ -1,5 +1,6 @@
 import type { ItemView } from '@portfolio/shared';
 import { Link } from 'react-router';
+import { Photo } from './Photo.js';
 import { Snippet } from './Snippet.js';
 
 export const itemPath = (item: ItemView) => `/store/${item.category.slug}/${item.slug}`;
@@ -33,12 +34,10 @@ export function ItemCard({ item, onHome = false }: { item: ItemView; onHome?: bo
   return (
     <li className={`flex flex-col overflow-hidden rounded-md ${onHome ? 'bg-paper' : 'bg-wash'}`}>
       {item.image && (
-        <img
-          src={item.image.url}
-          alt={item.image.alt}
-          width={item.image.width}
-          height={item.image.height}
-          loading="lazy"
+        <Photo
+          image={item.image}
+          sizes="(width >= 1112px) 390px, (width >= 734px) 45vw, 90vw" // three, two or one in a row
+          lazy
           className="aspect-video w-full object-cover"
         />
       )}

@@ -27,7 +27,7 @@ export function Store() {
   const categories = useCategories();
   const items = useItems();
   const current = slug ? categories.data?.find((c) => c.slug === slug) : undefined;
-  if (slug && categories.isSuccess && !current) return <NotFound />;
+  if (slug && categories.data && !current) return <NotFound />;
 
   return (
     <Page title={current?.name ?? 'Store'}>
@@ -38,7 +38,7 @@ export function Store() {
           <div className="mt-6">
             {categories.isPending || items.isPending ? (
               <Loading>Loading the store</Loading>
-            ) : categories.isError || items.isError ? (
+            ) : !categories.data || !items.data ? (
               <Failed
                 retry={() => {
                   void categories.refetch();

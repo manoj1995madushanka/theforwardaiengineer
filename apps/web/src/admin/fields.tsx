@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { request, RequestError } from '../api.js';
 import { Prose } from '../components/Prose.js';
+import { BusyButton } from './BusyButton.js';
 
 export type Values = Record<string, unknown>;
 
@@ -183,9 +184,9 @@ function UploadControls({
         />
       </div>
       <div className="wide:col-span-2">
-        <button type="button" className="btn mt-3" onClick={() => void send()} disabled={busy}>
+        <BusyButton className="btn mt-3" onClick={() => void send()} busy={busy}>
           {busy ? 'Uploading…' : action}
-        </button>
+        </BusyButton>
         {error && (
           <p id={`${id}-upload-error`} role="alert" className="mt-1 text-[15px] text-error">
             {error}

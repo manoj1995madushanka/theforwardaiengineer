@@ -604,18 +604,84 @@ test('D8: a category that still has items cannot be deleted, and says how many t
   await expect(page.getByRole('list', { name: 'Categories' })).toContainText('Desk');
 });
 
-for (const [kind, first] of [
-  ['item', 'Name'],
-  ['post', 'Title'],
-  ['video', 'Title'],
+test('G4: saving and publishing by keyboard leaves the focus on the button that was pressed', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/admin/categories/new'); // opened directly, so adding is the first navigation inside the app
+  await page.getByLabel('Name', { exact: true }).fill('Keyboard');
+  await page.getByLabel('Code').fill('K');
+  await page.getByLabel('Description').fill('Made without a mouse');
+  const save = page.getByRole('button', { name: 'Save', exact: true });
+  let saves = 0;
+  await page.route('**/api/admin/categories**', async (route) => {
+    if (route.request().method() !== 'GET') {
+      saves++;
+      await new Promise((done) => setTimeout(done, 300)); // long enough to press twice
+    }
+    return route.fallback();
+  });
+  await save.press('Enter');
+  await save.press('Enter'); // pressed again while it works: ignored
+  await expect(page.getByRole('heading', { name: 'Edit category' })).toBeVisible();
+  await expect(save).toBeFocused();
+  expect(saves).toBe(1);
+  await save.press('Enter');
+  await expect(save).toHaveAttribute('aria-disabled', 'true');
+  await expect(save).not.toHaveAttribute('aria-disabled');
+  await expect(save).toBeFocused();
+  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'Delete' }).press('Enter');
+  await expect(page.getByText('Choose a category to edit, or add one.')).toBeVisible();
+
+  await page.goto('/admin/projects');
+  await page.getByRole('button', { name: 'Unpublish Shuttler: live van routes' }).press('Space');
+  const publish = page.getByRole('button', { name: 'Publish Shuttler: live van routes', exact: true });
+  await expect(publish).toBeFocused(); // although the entry moved to the top of the list
+  await publish.press('Space');
+  await expect(page.getByRole('button', { name: 'Unpublish Shuttler: live van routes' })).toBeFocused();
+});
+
+test('G7: an admin list keeps its entries when a refresh fails', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/admin/projects');
+  const entries = page.getByRole('list', { name: 'Projects' }).getByRole('listitem');
+  await expect(entries.first()).toBeVisible();
+  const count = await entries.count();
+  let failed = 0;
+  await page.route('**/api/admin/projects', async (route) => {
+    await route.fulfill({ status: 500, json: { statusCode: 500, message: 'Internal server error' } });
+    failed++;
+  });
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
+  await expect.poll(() => failed).toBe(2); // the request and its one retry
+  await expect(page.getByRole('alert')).toContainText("Couldn't refresh the projects.");
+  await expect(entries).toHaveCount(count);
+
+  // The entry has changed since the list was loaded. Unpublishing it from the old list must keep that change.
+  await page.unroute('**/api/admin/projects');
+  const all = (await (await page.request.get('/api/admin/projects')).json()) as Record<string, unknown>[];
+  const { id, createdAt: _c, updatedAt: _u, ...input } = all.find((p) => p.slug === 'shuttler')!;
+  const stored = `/api/admin/projects/${String(id)}`;
+  await page.request.put(stored, { data: { ...input, summary: 'Edited elsewhere' } });
+  await page.getByRole('button', { name: 'Unpublish Shuttler: live van routes' }).click();
+  await expect(page.getByRole('button', { name: 'Publish Shuttler: live van routes', exact: true })).toBeVisible();
+  expect(await (await page.request.get(stored)).json()).toMatchObject({ summary: 'Edited elsewhere', status: 'draft' });
+  await page.request.put(stored, { data: input });
+});
+
+for (const [kind, first, path] of [
+  ['item', 'Name', '/admin/items'],
+  ['category', 'Name', '/admin/categories'],
+  ['project', 'Title', '/admin/projects'],
+  ['post', 'Title', '/admin/posts'],
+  ['video', 'Title', '/admin/videos'],
 ] as const)
   test(`G4: the signed-in ${kind} list and form have no accessibility errors in either theme, and fit a phone`, async ({
     page,
   }) => {
     await signIn(page);
-    await page.goto(`/admin/${kind}s`);
+    await page.goto(path);
     await page.getByRole('link', { name: `Add ${kind}` }).click();
-    await page.getByRole('button', { name: 'Save' }).click(); // shows the field errors too
+    await page.getByRole('button', { name: 'Save', exact: true }).click(); // shows the field errors too
     await expect(page.getByLabel(first, { exact: true })).toHaveAccessibleDescription('Required');
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });

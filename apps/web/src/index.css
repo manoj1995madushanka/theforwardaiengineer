@@ -47,6 +47,10 @@
     font: 400 17px/1.55 var(--font-sans);
     overflow-x: clip;
   }
+  /* The footer starts below the first screen, so it doesn't jump when the content arrives. */
+  main {
+    min-height: 100svh;
+  }
   h1,
   h2,
   h3 {

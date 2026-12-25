@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { type APIRequestContext, expect, type Page, request, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { E2E_PASSWORD } from '../playwright.config.js';
 
 // Runs last: posts go in through the admin API once, signed in once (sign-in allows 5 attempts a minute).
@@ -11,9 +12,16 @@ let admin: APIRequestContext;
 test.beforeAll(async () => {
   admin = await request.newContext({ baseURL: test.info().project.use.baseURL });
   expect((await admin.post('/api/auth/login', { data: { password: E2E_PASSWORD } })).status()).toBe(204);
+  const photo = await admin.post('/api/admin/media', {
+    multipart: {
+      alt: 'A wide photo',
+      file: { name: 'photo.png', mimeType: 'image/png', buffer: readFileSync('apps/web/public/og.png') }, // 1200 px wide
+    },
+  });
+  const { id: imageId } = (await photo.json()) as { id: string };
   const live = { summary: 'What it says', status: 'published' };
   for (const data of [
-    { ...live, slug: 'older', title: 'Older post', body: 'Text', publishedAt: '2026-02-01T06:00:00Z' },
+    { ...live, slug: 'older', title: 'Older post', body: 'Text', imageId, publishedAt: '2026-02-01T06:00:00Z' },
     {
       ...live,
       slug: 'typed-config',
@@ -149,6 +157,25 @@ for (const path of ['/blog', '/blog/typed-config'])
     }
     expect(errors).toEqual([]);
   });
+
+test('G6: a phone downloads the small copy of a photo, and a large sharp screen the full one', async ({ browser }) => {
+  const { baseURL } = test.info().project.use;
+  for (const [width, deviceScaleFactor, small] of [
+    [360, 1.75, true],
+    [1280, 1, true],
+    [1280, 2, false],
+  ] as const) {
+    const context = await browser.newContext({ baseURL, viewport: { width, height: 740 }, deviceScaleFactor });
+    const page = await context.newPage();
+    const asked: string[] = [];
+    page.on('request', (r) => r.url().includes('/media/') && asked.push(new URL(r.url()).pathname));
+    await page.goto('/blog/older');
+    const photo = page.getByRole('img', { name: 'A wide photo' });
+    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeTruthy();
+    expect(asked).toEqual([expect.stringMatching(small ? /^\/media\/[\w-]+\/small$/ : /^\/media\/[\w-]+$/)]);
+    await context.close();
+  }
+});
 
 test('G7: while loading and after an error the blog pages say so, and "Try again" recovers', async ({ page }) => {
   for (const [path, loading, failed, ready] of [
