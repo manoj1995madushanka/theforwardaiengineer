@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { PostInput, PostSummary, PostView } from '@portfolio/shared';
-import { IsNull, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { CrudService } from '../db/crud.service.js';
 import { withPublishDate } from '../db/publish-date.js';
 import { readingMinutes, renderMarkdown } from '../markdown.js';
@@ -60,8 +60,13 @@ export class PostsService extends CrudService<Post, PostInput> {
   }
   /** For the head tags, which also need the date of the last edit. B2: a post written elsewhere has no page here. */
   async publishedRow(slug: string) {
-    const where = { slug, status: 'published' as const, externalUrl: IsNull() };
-    const row = await this.repo.findOne({ where, relations: { image: true } });
+    const row = await this.publishedAnywhere(slug);
+    if (row.externalUrl) throw new NotFoundException(`No published post "${slug}"`);
+    return row;
+  }
+  /** For the MCP tools: a post written here or elsewhere, with its Markdown. */
+  async publishedAnywhere(slug: string) {
+    const row = await this.repo.findOne({ where: { slug, status: 'published' }, relations: { image: true } });
     if (!row) throw new NotFoundException(`No published post "${slug}"`);
     return row;
   }

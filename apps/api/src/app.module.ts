@@ -26,7 +26,7 @@ import { VideosModule } from './videos/videos.module.js';
     VideosModule,
     MarkdownModule,
     McpModule.forRoot({ name: 'theforwardaiengineer', version: '1.0.0', include: [McpToolsModule] }),
-    McpToolsModule, // T20 adds the other tools
+    McpToolsModule,
     SiteModule, // keep last: its catch-all route must come after every other route
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

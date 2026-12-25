@@ -39,8 +39,12 @@ export class ProjectsService extends CrudService<Project, ProjectInput> {
     return rows.map(toSummary);
   }
   async bySlug(slug: string) {
+    return toView(await this.publishedRow(slug));
+  }
+  /** For the MCP tools, which send the body as Markdown. */
+  async publishedRow(slug: string) {
     const row = await this.repo.findOne({ where: { slug, status: 'published' }, relations: { image: true } });
     if (!row) throw new NotFoundException(`No published project "${slug}"`);
-    return toView(row);
+    return row;
   }
 }

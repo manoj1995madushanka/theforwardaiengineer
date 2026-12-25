@@ -114,7 +114,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
 
 ## Phase 5: MCP
 
-- [ ] **T20 MCP tools** (M1 to M3)
+- [x] **T20 MCP tools** (M1 to M3)
   - Read: [3-data-and-api.md](3-data-and-api.md), "MCP tools".
   - Done when tests prove: there are exactly six tools, all read-only (M1); drafts never appear in any tool's result (M2); both protocol generations work (M1). M3 needs no test: no AI key exists anywhere in the settings.
 

@@ -123,11 +123,15 @@ Served at `/mcp` with the server name `theforwardaiengineer`. Every tool is mark
 | Tool | Input | Returns |
 | --- | --- | --- |
 | `get_profile` | | `profile.json` and the site address |
-| `list_projects` | `kind?` | Title, summary, kind, org, stack and page URL of each project |
-| `get_project` | `slug` | The project, with its body as Markdown |
+| `list_projects` | `kind?` | Slug, title, summary, kind, org, stack and page URL of each project |
+| `get_project` | `slug` | The same, plus its repository and live links and its body as Markdown |
 | `search_store` | `query?`, `category?` | Name, summary, category, link, relation, whether it's an affiliate link, and page URL |
-| `list_posts` | `tag?` | Title, summary, date, tags and URL of each post |
-| `get_post` | `slug` | The post's Markdown, or its external link |
+| `list_posts` | `tag?` | Slug, title, summary, date, tags and URL of each post |
+| `get_post` | `slug` | The same, plus the post's Markdown. For a post written elsewhere the body is null, and the URL is its external link |
+
+- `list_projects` and `list_posts` return the slug because the `get_` tools take one, and the URL of a post written elsewhere doesn't contain it.
+- `search_store` finds entries that contain every word of `query` in their name, summary, tags or category name. `category` is a category's name or slug. The tool's description asks the assistant to tell its user when a link is an affiliate link (S6).
+- An unknown slug and a draft's slug get the same answer: a tool error, "No published post "<slug>"".
 
 Connecting from Claude Code: `claude mcp add --transport http manoj https://theforwardaiengineer.tech/mcp`
 
