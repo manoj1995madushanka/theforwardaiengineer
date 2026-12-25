@@ -108,7 +108,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
     - With the API failing, each page shows its error text and "Try again" (G7).
     - The 404 page links to Home and Store (G3).
 
-- [ ] **T19 Domain, HTTPS and launch**
+- [x] **T19 Domain, HTTPS and launch**
   - Read: [5-deployment.md](5-deployment.md), sections 2 and 3. Manoj does the DNS steps.
   - Done when: the three redirect checks in section 2 print `301 https://theforwardaiengineer.tech/`; the certificate is valid; LinkedIn's Post Inspector shows the title, description and image; `heroku pg:backups` lists a backup.
 
@@ -128,7 +128,7 @@ Do them in order, one per session. Each names the requirements it delivers (ids 
 These are not agent tasks, and the site works without them: empty sections stay hidden.
 
 - [ ] Store items, with his own photos and his reasons. Amazon links need an approved Associates account; check that Sri Lanka is eligible before adding any.
-- [ ] The first blog post, written here or linked from Medium or LinkedIn.
+- [x] The first blog post, written here or linked from Medium or LinkedIn.
 - [ ] The first video on YouTube.
 - [x] The CV without the phone number (T11).
 - [ ] Longer case studies for the work projects, within what his employers allow.

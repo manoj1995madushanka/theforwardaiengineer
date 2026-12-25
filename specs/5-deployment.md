@@ -58,7 +58,7 @@ Heroku's documentation describes "Wait for CI" in terms of commit statuses, and 
 
 ## 2. Domain and HTTPS (task T19)
 
-Namify's DNS offers A, AAAA, CNAME, MX, NS, TXT, SRV and SOA records, but no ALIAS or ANAME. Heroku has no fixed IP addresses for an A record, so Namify can't point `theforwardaiengineer.tech` itself at Heroku. Cloudflare's free DNS can: it follows a CNAME at the root ("CNAME flattening"). The domain stays registered at Namify.
+Namify's DNS offers A, AAAA, CNAME, MX, NS, TXT, SRV and SOA records, but no ALIAS or ANAME. Heroku has no fixed IP addresses for an A record, so Namify can't point `theforwardaiengineer.tech` itself at Heroku. Its help pages say a CNAME can go on the root, but it refused one on 2026-12-25 ("Failed to add the record"). Cloudflare's free DNS can: it follows a CNAME at the root ("CNAME flattening"). The domain stays registered at Namify.
 
 1. Add both names to Heroku and note each one's DNS target:
 
@@ -68,7 +68,7 @@ Namify's DNS offers A, AAAA, CNAME, MX, NS, TXT, SRV and SOA records, but no ALI
    heroku domains --app $APP          # the "DNS Target" column, ending in herokudns.com
    ```
 
-2. In Cloudflare (free account): choose "Onboard a domain", enter `theforwardaiengineer.tech`, pick the Free plan. There are no records to import. Add two records, both with Proxy status **DNS only** (grey cloud):
+2. In Cloudflare (free account): choose "Onboard a domain", enter `theforwardaiengineer.tech`, pick the Free plan. It may import existing records, and marks them as proxied. Make sure there are exactly these two, both with Proxy status **DNS only** (grey cloud):
    - `CNAME @` → the root domain's DNS target
    - `CNAME www` → the www DNS target
 
